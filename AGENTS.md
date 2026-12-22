@@ -39,3 +39,50 @@ Docs: https://docs.expo.dev/eas/index.md
 - If `ios/` and `android/` directories do not exist, they are generated (Continuous Native Generation). Never create or edit them by hand — configure native behavior in `app.json` and config plugins.
 - Expo Go only includes its bundled native modules. After adding a library with native code, the app needs a development build: `npx expo run:ios|android` locally, or `eas build --profile development`.
 - Prefer recommended Expo modules over third-party libraries, and check your available skills before adding dependencies. Docs: https://docs.expo.dev/versions/latest/index.md
+
+
+
+# Mi Hogar
+
+App móvil Android de finanzas propias y compartidas del hogar, con control diario de kWh.
+
+## Cómo trabajar conmigo
+- Responde en español y de forma concisa.
+- Guíame un paso a la vez y espera mi confirmación antes del siguiente.
+- Antes de cambios grandes o en lote, explica qué entendiste.
+- Uso Windows.
+
+## Stack
+- React Native + Expo SDK 58 + TypeScript
+- Expo Router, TanStack Query, React Hook Form + Zod
+- Supabase (Auth, Postgres, RLS)
+- `expo-secure-store`, `expo-local-authentication`, `expo-notifications`
+- GitHub para control de versiones
+
+## Estado actual
+- Hecho: proyecto en blanco, repo en GitHub, diagramas UML y base de datos.
+- Pendiente, en este orden:
+  1. Conectar la app a Supabase
+  2. Navegación con Expo Router
+  3. Registro e inicio de sesión
+  4. PIN y huella
+  5. Hogar: crear o unirse con código
+  6. Finanzas propias, gastos compartidos, deudas, energía y recordatorios
+
+## Decisiones
+- Ingreso con correo y contraseña; Google queda para después. El nombre se envía en los metadatos del registro (`nombre`) y un trigger crea el `perfil`.
+- PIN opcional de 4 a 6 dígitos, solo en el celular (SecureStore), con huella como alternativa. Tras 5 intentos fallidos se cierra la sesión.
+- La interfaz maneja un hogar; las tablas admiten varios.
+- Solo el administrador configura el reparto: igual, porcentaje o proporcional al ingreso.
+- Dinero en pesos colombianos enteros (`bigint`).
+- Los recordatorios se notifican con notificaciones locales.
+
+## Base de datos
+- Diagramas en `docs/`, esquema en `supabase/migrations/`.
+- Usa las funciones `crear_hogar`, `unirse_a_hogar` y `registrar_gasto`; no insertes directamente en esas tablas.
+- Saldos en la vista `deuda_saldo`; consumo en la vista `lectura_consumo`.
+- Un push a `main` aplica las migraciones a producción: no edites migraciones ya aplicadas, crea una nueva y avísame antes de subirla.
+
+## Seguridad
+- Claves en `.env` con prefijo `EXPO_PUBLIC_`; agrega `.env` a `.gitignore` antes de crearlo.
+- En la app solo va la clave publicable de Supabase, nunca la `service_role` ni la clave de la base de datos.
