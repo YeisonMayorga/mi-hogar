@@ -153,3 +153,4 @@ create policy "admin configura el reparto" on public.miembro
   for update to authenticated
   using (private.es_admin(hogar_id))
   with check (private.es_admin(hogar_id));
+  
