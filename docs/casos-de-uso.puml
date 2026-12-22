@@ -11,6 +11,8 @@ A --|> U
 rectangle "Mi Hogar" {
   package "Cuenta y hogar" {
     usecase "Registrarse / iniciar sesión" as C1
+    usecase "Configurar PIN" as C2
+    usecase "Desbloquear con PIN o huella" as C3
     usecase "Crear hogar" as H1
     usecase "Unirse con código" as H2
     usecase "Invitar miembros" as H3
@@ -43,6 +45,8 @@ rectangle "Mi Hogar" {
 }
 
 U -- C1
+U -- C2
+U -- C3
 U -- H1
 U -- H2
 A -- H3

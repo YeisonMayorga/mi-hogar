@@ -1,0 +1,127 @@
+@startuml
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+hide empty members
+
+enum Rol {
+  ADMIN
+  MIEMBRO
+}
+enum TipoReparto {
+  IGUAL
+  PORCENTAJE
+  PROPORCIONAL
+}
+enum TipoMovimiento {
+  INGRESO
+  EGRESO
+}
+
+class Perfil {
+  id : uuid
+  nombre : string
+}
+class Hogar {
+  id : uuid
+  nombre : string
+  codigoInvitacion : string
+  tipoReparto : TipoReparto
+}
+class Miembro {
+  id : uuid
+  rol : Rol
+  ingresoReparto : bigint
+  porcentaje : decimal
+}
+class Movimiento {
+  id : uuid
+  tipo : TipoMovimiento
+  categoria : string
+  monto : bigint
+  fecha : date
+}
+class MetaAhorro {
+  id : uuid
+  nombre : string
+  objetivo : bigint
+  fechaLimite : date
+}
+class AporteMeta {
+  id : uuid
+  monto : bigint
+  fecha : date
+}
+class GastoHogar {
+  id : uuid
+  descripcion : string
+  monto : bigint
+  fecha : date
+  tipoReparto : TipoReparto
+}
+class ParteGasto {
+  id : uuid
+  monto : bigint
+}
+class Deuda {
+  id : uuid
+  concepto : string
+  montoTotal : bigint
+  nombreExterno : string
+  fecha : date
+  +saldo() : bigint
+}
+class Cuota {
+  id : uuid
+  numero : int
+  monto : bigint
+  vence : date
+}
+class Abono {
+  id : uuid
+  monto : bigint
+  fecha : date
+}
+class Recordatorio {
+  id : uuid
+  titulo : string
+  proximaFecha : datetime
+  frecuencia : string
+  activo : boolean
+}
+class Contador {
+  id : uuid
+  nombre : string
+  valorKwh : decimal
+}
+class Lectura {
+  id : uuid
+  fecha : date
+  valor : decimal
+  +consumo() : decimal
+}
+
+Perfil "1" -- "0..*" Miembro
+Hogar "1" *-- "1..*" Miembro
+
+Perfil "1" *-- "0..*" Movimiento
+Perfil "1" *-- "0..*" MetaAhorro
+MetaAhorro "1" *-- "0..*" AporteMeta
+
+Hogar "1" *-- "0..*" GastoHogar
+Miembro "1" -- "0..*" GastoHogar : paga
+GastoHogar "1" *-- "1..*" ParteGasto
+Miembro "1" -- "0..*" ParteGasto : le corresponde
+
+Perfil "0..1" -- "0..*" Deuda : acreedor
+Perfil "0..1" -- "0..*" Deuda : deudor
+Hogar "0..1" -- "0..*" Deuda
+ParteGasto "0..1" -- "0..1" Deuda : origina
+Deuda "1" *-- "0..*" Cuota : plan de pagos
+Deuda "1" *-- "0..*" Abono
+
+Perfil "1" *-- "0..*" Recordatorio
+Cuota "0..1" -- "0..*" Recordatorio
+
+Hogar "1" *-- "0..*" Contador
+Contador "1" *-- "0..*" Lectura
+@enduml
