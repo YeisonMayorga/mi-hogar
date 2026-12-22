@@ -1,0 +1,66 @@
+@startuml
+left to right direction
+skinparam packageStyle rectangle
+skinparam shadowing false
+
+actor "Usuario" as U
+actor "Administrador\ndel hogar" as A
+actor "Temporizador" as T
+A --|> U
+
+rectangle "Mi Hogar" {
+  package "Cuenta y hogar" {
+    usecase "Registrarse / iniciar sesión" as C1
+    usecase "Crear hogar" as H1
+    usecase "Unirse con código" as H2
+    usecase "Invitar miembros" as H3
+    usecase "Configurar reparto" as H4
+  }
+  package "Finanzas propias" {
+    usecase "Registrar ingresos y egresos" as F1
+    usecase "Ver balance del mes" as F2
+    usecase "Gestionar metas de ahorro" as F3
+  }
+  package "Gastos compartidos" {
+    usecase "Registrar gasto compartido" as G1
+    usecase "Calcular parte de cada uno" as G2
+    usecase "Ver quién le debe a quién" as G3
+  }
+  package "Deudas y préstamos" {
+    usecase "Registrar deuda o préstamo" as D1
+    usecase "Definir plan de pagos" as D2
+    usecase "Registrar abono o pago" as D3
+    usecase "Consultar saldo pendiente" as D4
+  }
+  package "Recordatorios" {
+    usecase "Programar pago recurrente" as R1
+    usecase "Notificar pago próximo" as R2
+  }
+  package "Energía" {
+    usecase "Registrar lectura del contador" as E1
+    usecase "Ver consumo y costo estimado" as E2
+  }
+}
+
+U -- C1
+U -- H1
+U -- H2
+A -- H3
+A -- H4
+U -- F1
+U -- F2
+U -- F3
+U -- G1
+U -- G3
+U -- D1
+U -- D3
+U -- D4
+U -- R1
+U -- E1
+U -- E2
+T -- R2
+R2 -- U
+
+G1 ..> G2 : <<include>>
+D2 ..> D1 : <<extend>>
+@enduml
