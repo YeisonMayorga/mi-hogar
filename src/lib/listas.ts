@@ -1,4 +1,4 @@
-import type { Frecuencia, TipoMovimiento, TipoReparto } from '@/lib/tipos';
+import type { Frecuencia, TipoActivo, TipoMovimiento, TipoReparto } from '@/lib/tipos';
 
 export const NOMBRE_REPARTO: Record<TipoReparto, string> = {
   IGUAL: 'Partes iguales',
@@ -11,6 +11,15 @@ export const NOMBRE_FRECUENCIA: Record<Frecuencia, string> = {
   SEMANAL: 'Cada semana',
   MENSUAL: 'Cada mes',
   ANUAL: 'Cada año',
+};
+
+export const NOMBRE_ACTIVO: Record<TipoActivo, string> = {
+  EFECTIVO: 'Efectivo',
+  CUENTA: 'Cuenta bancaria',
+  INVERSION: 'Inversión',
+  VEHICULO: 'Vehículo',
+  INMUEBLE: 'Inmueble',
+  OTRO: 'Otro',
 };
 
 export const CATEGORIAS: Record<TipoMovimiento, string[]> = {

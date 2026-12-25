@@ -1,5 +1,5 @@
 import { aFechaIso, proximasFechas, sumarDias, sumarMeses } from './fechas';
-import type { Cuota, Deuda, Frecuencia, Miembro, Movimiento, TipoReparto } from './tipos';
+import type { Activo, Cuota, Deuda, Frecuencia, Miembro, Movimiento, TipoReparto } from './tipos';
 
 export function balance(movimientos: Pick<Movimiento, 'tipo' | 'monto'>[]) {
   let ingresos = 0;
@@ -23,6 +23,39 @@ export function saldosPorPersona(
     saldos.set(otro, (saldos.get(otro) ?? 0) + (acreedor_id === yo ? saldo : -saldo));
   }
   return [...saldos].filter(([, saldo]) => saldo !== 0).map(([id, saldo]) => ({ id, saldo }));
+}
+
+const CORRIENTES: Activo['tipo'][] = ['EFECTIVO', 'CUENTA'];
+
+// Lo que tengo y me deben, menos lo que debo
+export function balanceGeneral(
+  activos: Pick<Activo, 'tipo' | 'valor'>[],
+  deudas: Pick<Deuda, 'acreedor_id' | 'saldo'>[],
+  yo: string,
+) {
+  let disponibles = 0;
+  let otrosActivos = 0;
+  let porCobrar = 0;
+  let pasivos = 0;
+  for (const { tipo, valor } of activos) {
+    if (CORRIENTES.includes(tipo)) disponibles += valor;
+    else otrosActivos += valor;
+  }
+  for (const { acreedor_id, saldo } of deudas) {
+    if (acreedor_id === yo) porCobrar += saldo;
+    else pasivos += saldo;
+  }
+  const totalActivos = disponibles + otrosActivos + porCobrar;
+  return {
+    disponibles,
+    otrosActivos,
+    porCobrar,
+    totalActivos,
+    pasivos,
+    patrimonio: totalActivos - pasivos,
+    // Qué porcentaje de lo que tengo está comprometido en deudas
+    endeudamiento: totalActivos > 0 ? (pasivos / totalActivos) * 100 : null,
+  };
 }
 
 // Divide en cuotas mensuales; la última recoge los pesos que sobran

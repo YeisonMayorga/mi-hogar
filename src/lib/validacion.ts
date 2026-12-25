@@ -125,3 +125,27 @@ export const esquemaLectura = z.object({
   valor: decimal('Escribe la lectura del contador'),
   fecha,
 });
+
+export const esquemaActivo = z.object({
+  nombre: texto('Escribe un nombre'),
+  tipo: z.enum(['EFECTIVO', 'CUENTA', 'INVERSION', 'VEHICULO', 'INMUEBLE', 'OTRO']),
+  valor: monto,
+});
+
+const montoOpcional = z.string().regex(/^\d{0,12}$/, 'Escribe un monto');
+
+export const esquemaSimulacion = z.object({
+  tipo: z.enum(['TARJETA', 'AVANCE', 'LIBRE', 'VEHICULO', 'VIVIENDA']),
+  monto,
+  tasa: decimal('Escribe la tasa, por ejemplo 24,5').refine(
+    (valor) => Number(valor.replace(',', '.')) <= 200,
+    'La tasa es demasiado alta',
+  ),
+  tipoTasa: z.enum(['EA', 'MENSUAL']),
+  meses: z
+    .string()
+    .regex(/^\d{1,3}$/, 'Escribe el número de meses')
+    .refine((valor) => Number(valor) >= 1 && Number(valor) <= 360, 'Usa de 1 a 360 meses'),
+  cargoMensual: montoOpcional,
+  abonoExtra: montoOpcional,
+});

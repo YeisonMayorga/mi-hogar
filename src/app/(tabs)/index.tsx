@@ -51,6 +51,11 @@ export default function Inicio() {
         </Consulta>
       </Tarjeta>
 
+      <Tarjeta titulo="Herramientas">
+        <BotonTexto titulo="Balance general" onPress={() => router.push('/balance')} />
+        <BotonTexto titulo="Simulador de créditos" onPress={() => router.push('/simulador')} />
+      </Tarjeta>
+
       <Tarjeta titulo="Cuentas con mi hogar">
         <Consulta consulta={deudas}>
           {(lista) => {

@@ -64,6 +64,9 @@ function Navegador() {
         <Stack.Screen name="metas" options={{ title: 'Metas de ahorro' }} />
         <Stack.Screen name="nueva-meta" options={{ title: 'Nueva meta' }} />
         <Stack.Screen name="meta/[id]" options={{ title: 'Meta de ahorro' }} />
+        <Stack.Screen name="balance" options={{ title: 'Balance general' }} />
+        <Stack.Screen name="activo" options={{ title: 'Activo' }} />
+        <Stack.Screen name="simulador" options={{ title: 'Simulador de créditos' }} />
         <Stack.Screen name="nuevo-gasto" options={{ title: 'Nuevo gasto del hogar' }} />
         <Stack.Screen name="nueva-deuda" options={{ title: 'Nueva deuda o préstamo' }} />
         <Stack.Screen name="deuda/[id]" options={{ title: 'Detalle de la deuda' }} />

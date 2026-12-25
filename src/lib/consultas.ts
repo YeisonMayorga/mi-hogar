@@ -7,6 +7,7 @@ import { useSesion } from '@/lib/sesion';
 import { supabase } from '@/lib/supabase';
 import type {
   Abono,
+  Activo,
   Contador,
   Cuota,
   Deuda,
@@ -153,6 +154,19 @@ export function useDeudas() {
     queryFn: () =>
       datos<Deuda[]>(
         supabase.from('deuda_saldo').select('*').order('fecha', { ascending: false }),
+      ),
+  });
+}
+
+export function useActivos() {
+  return useQuery({
+    queryKey: ['activos'],
+    queryFn: () =>
+      datos<Activo[]>(
+        supabase
+          .from('activo')
+          .select('id, nombre, tipo, valor')
+          .order('valor', { ascending: false }),
       ),
   });
 }

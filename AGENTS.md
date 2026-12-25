@@ -60,7 +60,7 @@ App móvil Android de finanzas propias y compartidas del hogar, con control diar
 - GitHub para control de versiones
 
 ## Estado actual
-- Hecho: proyecto en blanco, repo en GitHub, diagramas UML, base de datos, conexión a Supabase (`src/lib/supabase.ts`), EAS configurado para generar el APK (perfil `preview`), navegación con Expo Router, registro e inicio de sesión con Supabase (`src/lib/sesion.tsx`), PIN y huella (`src/lib/bloqueo.tsx`), y las pantallas de hogar, reparto, finanzas propias, metas, gastos compartidos, deudas, energía y recordatorios.
+- Hecho: proyecto en blanco, repo en GitHub, diagramas UML, base de datos, conexión a Supabase (`src/lib/supabase.ts`), EAS configurado para generar el APK (perfil `preview`), navegación con Expo Router, registro e inicio de sesión con Supabase (`src/lib/sesion.tsx`), PIN y huella (`src/lib/bloqueo.tsx`), y las pantallas de hogar, reparto, finanzas propias, metas, gastos compartidos, deudas, energía, recordatorios, balance general y simulador de créditos.
 - Pendiente, en este orden:
   1. Probar en el celular las pantallas nuevas
   2. Generar el APK con EAS (perfil `preview`), con las variables `EXPO_PUBLIC_` en ese entorno
@@ -75,6 +75,8 @@ App móvil Android de finanzas propias y compartidas del hogar, con control diar
 - Solo el administrador configura el reparto: igual, porcentaje o proporcional al ingreso.
 - Dinero en pesos colombianos enteros (`bigint`).
 - Los recordatorios se notifican con notificaciones locales, a las 9:00 a. m. Se reprograman al abrir la app (`src/lib/avisos.ts`).
+- El balance general es personal: suma la tabla `activo` y las deudas por cobrar, y resta las deudas pendientes. Las metas de ahorro no se suman, para no contarlas dos veces.
+- El simulador (`src/lib/credito.ts`) no guarda datos: tarjetas con abono fijo a capital, los demás créditos con cuota fija.
 - Las consultas y mutaciones pasan por `src/lib/consultas.ts`; los cálculos puros van en `src/lib/calculos.ts`.
 
 ## Base de datos

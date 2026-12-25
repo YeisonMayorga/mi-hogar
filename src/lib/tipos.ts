@@ -83,3 +83,6 @@ export type Lectura = {
   consumo_kwh: number | null;
   costo_estimado: number | null;
 };
+
+export type TipoActivo = 'EFECTIVO' | 'CUENTA' | 'INVERSION' | 'VEHICULO' | 'INMUEBLE' | 'OTRO';
+export type Activo = { id: string; nombre: string; tipo: TipoActivo; valor: number };
