@@ -1,16 +1,27 @@
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { useState } from 'react';
+import { Alert, StyleSheet, Text, View } from 'react-native';
 
-import { useSesion } from '@/lib/sesion';
+import { Boton } from '@/components/boton';
+import { mensajeErrorAuth } from '@/lib/errores-auth';
+import { supabase } from '@/lib/supabase';
 
 export default function Principal() {
-  const { salir } = useSesion();
+  const [saliendo, setSaliendo] = useState(false);
+
+  async function salir() {
+    setSaliendo(true);
+    // "local" cierra la sesión solo en este celular
+    const { error } = await supabase.auth.signOut({ scope: 'local' });
+    if (error) {
+      setSaliendo(false);
+      Alert.alert('No se pudo cerrar la sesión', mensajeErrorAuth(error));
+    }
+  }
 
   return (
     <View style={styles.container}>
       <Text style={styles.titulo}>Pantalla principal</Text>
-      <Pressable accessibilityRole="button" style={styles.boton} onPress={salir}>
-        <Text style={styles.textoBoton}>Salir</Text>
-      </Pressable>
+      <Boton titulo="Salir" onPress={salir} cargando={saliendo} />
     </View>
   );
 }
@@ -26,18 +37,6 @@ const styles = StyleSheet.create({
   },
   titulo: {
     fontSize: 28,
-    fontWeight: '600',
-  },
-  boton: {
-    minHeight: 48,
-    justifyContent: 'center',
-    paddingHorizontal: 32,
-    borderRadius: 8,
-    backgroundColor: '#1D4ED8',
-  },
-  textoBoton: {
-    color: '#fff',
-    fontSize: 16,
     fontWeight: '600',
   },
 });

@@ -1,34 +1,33 @@
-import { createContext, use, useState, type ReactNode } from 'react';
+import type { Session } from '@supabase/supabase-js';
+import { createContext, use, useEffect, useState, type ReactNode } from 'react';
 
-type Sesion = {
-  activa: boolean;
-  entrar: () => void;
-  salir: () => void;
+import { supabase } from '@/lib/supabase';
+
+type EstadoSesion = {
+  sesion: Session | null;
+  cargando: boolean;
 };
 
-const SesionContext = createContext<Sesion | null>(null);
+const SesionContext = createContext<EstadoSesion | null>(null);
 
-// Provisional: el estado vive en memoria hasta conectar la sesión de Supabase
 export function SesionProvider({ children }: { children: ReactNode }) {
-  const [activa, setActiva] = useState(false);
+  const [estado, setEstado] = useState<EstadoSesion>({ sesion: null, cargando: true });
 
-  return (
-    <SesionContext
-      value={{
-        activa,
-        entrar: () => setActiva(true),
-        salir: () => setActiva(false),
-      }}
-    >
-      {children}
-    </SesionContext>
-  );
+  useEffect(() => {
+    // Al suscribirse, Supabase avisa primero con la sesión guardada (INITIAL_SESSION)
+    const { data } = supabase.auth.onAuthStateChange((_evento, sesion) => {
+      setEstado({ sesion, cargando: false });
+    });
+    return () => data.subscription.unsubscribe();
+  }, []);
+
+  return <SesionContext value={estado}>{children}</SesionContext>;
 }
 
 export function useSesion() {
-  const sesion = use(SesionContext);
-  if (!sesion) {
+  const estado = use(SesionContext);
+  if (!estado) {
     throw new Error('useSesion debe usarse dentro de SesionProvider');
   }
-  return sesion;
+  return estado;
 }

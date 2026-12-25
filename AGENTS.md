@@ -60,15 +60,15 @@ App móvil Android de finanzas propias y compartidas del hogar, con control diar
 - GitHub para control de versiones
 
 ## Estado actual
-- Hecho: proyecto en blanco, repo en GitHub, diagramas UML, base de datos, conexión a Supabase (`src/lib/supabase.ts`), EAS configurado para generar el APK (perfil `preview`) y navegación con Expo Router (la sesión en `src/lib/sesion.tsx` es provisional, en memoria).
+- Hecho: proyecto en blanco, repo en GitHub, diagramas UML, base de datos, conexión a Supabase (`src/lib/supabase.ts`), EAS configurado para generar el APK (perfil `preview`), navegación con Expo Router, y registro e inicio de sesión con Supabase (`src/lib/sesion.tsx`).
 - Pendiente, en este orden:
-  1. Registro e inicio de sesión
-  2. PIN y huella
-  3. Hogar: crear o unirse con código
-  4. Finanzas propias, gastos compartidos, deudas, energía y recordatorios
+  1. PIN y huella
+  2. Hogar: crear o unirse con código
+  3. Finanzas propias, gastos compartidos, deudas, energía y recordatorios
 
 ## Decisiones
 - Ingreso con correo y contraseña; Google queda para después. El nombre se envía en los metadatos del registro (`nombre`) y un trigger crea el `perfil`.
+- "Confirm email" está desactivado en Supabase hasta configurar un SMTP propio; recuperar la contraseña también queda para entonces.
 - PIN opcional de 4 a 6 dígitos, solo en el celular (SecureStore), con huella como alternativa. Tras 5 intentos fallidos se cierra la sesión.
 - La interfaz maneja un hogar; las tablas admiten varios.
 - Solo el administrador configura el reparto: igual, porcentaje o proporcional al ingreso.
