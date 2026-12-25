@@ -7,6 +7,7 @@ import { Boton } from '@/components/boton';
 import { CampoTexto } from '@/components/campo-texto';
 import { PantallaFormulario } from '@/components/pantalla-formulario';
 import { mensajeErrorAuth } from '@/lib/errores-auth';
+import { conIngreso } from '@/lib/sesion';
 import { supabase } from '@/lib/supabase';
 import { esquemaRegistro, type DatosRegistro } from '@/lib/validacion';
 
@@ -17,12 +18,14 @@ export default function Registro() {
   });
 
   const registrar = handleSubmit(async ({ nombre, correo, contrasena }) => {
-    const { data, error } = await supabase.auth.signUp({
-      email: correo,
-      password: contrasena,
-      // Un trigger en la base de datos crea el perfil con este nombre
-      options: { data: { nombre } },
-    });
+    const { data, error } = await conIngreso(() =>
+      supabase.auth.signUp({
+        email: correo,
+        password: contrasena,
+        // Un trigger en la base de datos crea el perfil con este nombre
+        options: { data: { nombre } },
+      }),
+    );
     if (error) {
       setError('root', { message: mensajeErrorAuth(error) });
     } else if (!data.session) {

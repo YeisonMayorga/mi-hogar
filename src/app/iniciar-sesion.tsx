@@ -7,6 +7,7 @@ import { Boton } from '@/components/boton';
 import { CampoTexto } from '@/components/campo-texto';
 import { PantallaFormulario } from '@/components/pantalla-formulario';
 import { mensajeErrorAuth } from '@/lib/errores-auth';
+import { conIngreso } from '@/lib/sesion';
 import { supabase } from '@/lib/supabase';
 import { esquemaInicio, type DatosInicio } from '@/lib/validacion';
 
@@ -18,10 +19,9 @@ export default function IniciarSesion() {
 
   // Al entrar, el navegador cambia solo a la pantalla principal
   const entrar = handleSubmit(async ({ correo, contrasena }) => {
-    const { error } = await supabase.auth.signInWithPassword({
-      email: correo,
-      password: contrasena,
-    });
+    const { error } = await conIngreso(() =>
+      supabase.auth.signInWithPassword({ email: correo, password: contrasena }),
+    );
     if (error) {
       setError('root', { message: mensajeErrorAuth(error) });
     }

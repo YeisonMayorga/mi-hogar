@@ -24,3 +24,17 @@ export const esquemaRegistro = z
 
 export type DatosInicio = z.infer<typeof esquemaInicio>;
 export type DatosRegistro = z.infer<typeof esquemaRegistro>;
+
+const pin = z.string().regex(/^\d{4,6}$/, 'Usa de 4 a 6 números');
+
+export const esquemaDesbloqueo = z.object({ pin });
+
+export const esquemaPin = z
+  .object({ pin, confirmacion: z.string().min(1, 'Repite el PIN') })
+  .refine((datos) => datos.pin === datos.confirmacion, {
+    path: ['confirmacion'],
+    message: 'Los PIN no coinciden',
+  });
+
+export type DatosDesbloqueo = z.infer<typeof esquemaDesbloqueo>;
+export type DatosPin = z.infer<typeof esquemaPin>;
