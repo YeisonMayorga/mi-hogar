@@ -1,0 +1,234 @@
+import { QueryClient, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+
+import { cuotasPagadas } from '@/lib/calculos';
+import { ErrorApp } from '@/lib/errores';
+import { aFechaIso, sumarMeses } from '@/lib/fechas';
+import { useSesion } from '@/lib/sesion';
+import { supabase } from '@/lib/supabase';
+import type {
+  Abono,
+  Contador,
+  Cuota,
+  Deuda,
+  Gasto,
+  Hogar,
+  Lectura,
+  Meta,
+  Miembro,
+  Movimiento,
+  Perfil,
+  Recordatorio,
+} from '@/lib/tipos';
+
+export const queryClient = new QueryClient({
+  defaultOptions: { queries: { staleTime: 30_000, retry: 1 } },
+});
+
+type Respuesta = PromiseLike<{ data: unknown; error: unknown }>;
+
+export async function datos<T>(respuesta: Respuesta): Promise<T> {
+  const { data, error } = await respuesta;
+  if (error) throw error;
+  return data as T;
+}
+
+// Las reglas de la base de datos no dan error al borrar algo no permitido: borran 0 filas
+export async function borrar(tabla: string, id: string, siNoSePuede: string) {
+  const filas = await datos<{ id: string }[]>(
+    supabase.from(tabla).delete().eq('id', id).select('id'),
+  );
+  if (filas.length === 0) throw new ErrorApp(siNoSePuede);
+}
+
+// Un cambio puede afectar varias pantallas (un gasto crea deudas), así que se refresca todo
+export function useAccion<T = void>(accion: (valor: T) => Promise<unknown>) {
+  const cliente = useQueryClient();
+  return useMutation({
+    mutationFn: accion,
+    onSuccess: () => {
+      cliente.invalidateQueries();
+    },
+  });
+}
+
+export function useUsuarioId() {
+  return useSesion().sesion?.user.id ?? '';
+}
+
+export type DatosHogar = { hogar: Hogar; miembros: Miembro[] };
+
+export function useHogar() {
+  const usuarioId = useUsuarioId();
+  return useQuery({
+    queryKey: ['hogar', usuarioId],
+    enabled: !!usuarioId,
+    queryFn: async (): Promise<DatosHogar | null> => {
+      const [propio] = await datos<Miembro[]>(
+        supabase
+          .from('miembro')
+          .select('*')
+          .eq('perfil_id', usuarioId)
+          .order('creado_en')
+          .limit(1),
+      );
+      if (!propio) return null;
+      const [hogar, miembros] = await Promise.all([
+        datos<Hogar>(supabase.from('hogar').select('*').eq('id', propio.hogar_id).single()),
+        datos<Miembro[]>(
+          supabase.from('miembro').select('*').eq('hogar_id', propio.hogar_id).order('creado_en'),
+        ),
+      ]);
+      return { hogar, miembros };
+    },
+  });
+}
+
+export function usePerfiles() {
+  const usuarioId = useUsuarioId();
+  const consulta = useQuery({
+    queryKey: ['perfiles', usuarioId],
+    enabled: !!usuarioId,
+    queryFn: () => datos<Perfil[]>(supabase.from('perfil').select('id, nombre')),
+  });
+  function nombreDe(perfilId: string | null | undefined) {
+    if (perfilId === usuarioId) return 'Tú';
+    return consulta.data?.find((perfil) => perfil.id === perfilId)?.nombre ?? 'Alguien';
+  }
+  return { ...consulta, nombreDe };
+}
+
+export function useMovimientos(mes: Date) {
+  const inicio = aFechaIso(new Date(mes.getFullYear(), mes.getMonth(), 1));
+  const fin = aFechaIso(new Date(mes.getFullYear(), mes.getMonth() + 1, 1));
+  return useQuery({
+    queryKey: ['movimientos', inicio],
+    queryFn: () =>
+      datos<Movimiento[]>(
+        supabase
+          .from('movimiento')
+          .select('*')
+          .gte('fecha', inicio)
+          .lt('fecha', fin)
+          .order('fecha', { ascending: false })
+          .order('creado_en', { ascending: false }),
+      ),
+  });
+}
+
+export function useMetas() {
+  return useQuery({
+    queryKey: ['metas'],
+    queryFn: () =>
+      datos<Meta[]>(
+        supabase
+          .from('meta_ahorro')
+          .select('id, nombre, objetivo, fecha_limite, aporte_meta(id, monto, fecha)')
+          .order('creado_en'),
+      ),
+  });
+}
+
+export const LIMITE_GASTOS = 100;
+
+export function useGastos(hogarId: string | undefined) {
+  return useQuery({
+    queryKey: ['gastos', hogarId],
+    enabled: !!hogarId,
+    queryFn: () =>
+      datos<Gasto[]>(
+        supabase
+          .from('gasto_hogar')
+          .select('*, parte_gasto(miembro_id, monto)')
+          .eq('hogar_id', hogarId)
+          .order('fecha', { ascending: false })
+          .order('creado_en', { ascending: false })
+          .limit(LIMITE_GASTOS),
+      ),
+  });
+}
+
+export function useDeudas() {
+  return useQuery({
+    queryKey: ['deudas'],
+    queryFn: () =>
+      datos<Deuda[]>(
+        supabase.from('deuda_saldo').select('*').order('fecha', { ascending: false }),
+      ),
+  });
+}
+
+export type DetalleDeuda = { deuda: Deuda; cuotas: Cuota[]; abonos: Abono[] };
+
+export function useDeuda(id: string) {
+  return useQuery({
+    queryKey: ['deuda', id],
+    queryFn: async (): Promise<DetalleDeuda | null> => {
+      const [deuda, cuotas, abonos] = await Promise.all([
+        datos<Deuda | null>(supabase.from('deuda_saldo').select('*').eq('id', id).maybeSingle()),
+        datos<Cuota[]>(supabase.from('cuota').select('*').eq('deuda_id', id).order('numero')),
+        datos<Abono[]>(
+          supabase.from('abono').select('*').eq('deuda_id', id).order('fecha', { ascending: false }),
+        ),
+      ]);
+      return deuda && { deuda, cuotas, abonos };
+    },
+  });
+}
+
+export function useRecordatorios() {
+  const usuarioId = useUsuarioId();
+  return useQuery({
+    queryKey: ['recordatorios', usuarioId],
+    enabled: !!usuarioId,
+    queryFn: async () => {
+      const recordatorios = await datos<Recordatorio[]>(
+        supabase.from('recordatorio').select('*').order('proxima_fecha'),
+      );
+      if (!recordatorios.some((r) => r.cuota_id)) return recordatorios;
+
+      // Los recordatorios de cuotas ya pagadas no se muestran ni avisan
+      const [cuotas, deudas] = await Promise.all([
+        datos<Cuota[]>(supabase.from('cuota').select('*')),
+        datos<Deuda[]>(supabase.from('deuda_saldo').select('*')),
+      ]);
+      const pagadas = new Set(
+        deudas.flatMap((deuda) => [
+          ...cuotasPagadas(
+            cuotas.filter((cuota) => cuota.deuda_id === deuda.id),
+            deuda.monto_total - deuda.saldo,
+          ),
+        ]),
+      );
+      return recordatorios.filter((r) => !r.cuota_id || !pagadas.has(r.cuota_id));
+    },
+  });
+}
+
+export function useContadores(hogarId: string | undefined) {
+  return useQuery({
+    queryKey: ['contadores', hogarId],
+    enabled: !!hogarId,
+    queryFn: () =>
+      datos<Contador[]>(
+        supabase.from('contador').select('*').eq('hogar_id', hogarId).order('creado_en'),
+      ),
+  });
+}
+
+export function useLecturas(contadorId: string | undefined) {
+  // Dos meses alcanzan para el consumo del mes actual y el historial en pantalla
+  const desde = aFechaIso(sumarMeses(new Date(), -2));
+  return useQuery({
+    queryKey: ['lecturas', contadorId, desde],
+    enabled: !!contadorId,
+    queryFn: () =>
+      datos<Lectura[]>(
+        supabase
+          .from('lectura_consumo')
+          .select('*')
+          .eq('contador_id', contadorId)
+          .gte('fecha', desde)
+          .order('fecha', { ascending: false }),
+      ),
+  });
+}

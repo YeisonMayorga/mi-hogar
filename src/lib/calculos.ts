@@ -1,0 +1,90 @@
+import { aFechaIso, proximasFechas, sumarDias, sumarMeses } from './fechas';
+import type { Cuota, Deuda, Frecuencia, Miembro, Movimiento, TipoReparto } from './tipos';
+
+export function balance(movimientos: Pick<Movimiento, 'tipo' | 'monto'>[]) {
+  let ingresos = 0;
+  let egresos = 0;
+  for (const { tipo, monto } of movimientos) {
+    if (tipo === 'INGRESO') ingresos += monto;
+    else egresos += monto;
+  }
+  return { ingresos, egresos, total: ingresos - egresos };
+}
+
+// Positivo: esa persona me debe. Negativo: yo le debo.
+export function saldosPorPersona(
+  deudas: Pick<Deuda, 'acreedor_id' | 'deudor_id' | 'saldo'>[],
+  yo: string,
+) {
+  const saldos = new Map<string, number>();
+  for (const { acreedor_id, deudor_id, saldo } of deudas) {
+    const otro = acreedor_id === yo ? deudor_id : acreedor_id;
+    if (!otro) continue;
+    saldos.set(otro, (saldos.get(otro) ?? 0) + (acreedor_id === yo ? saldo : -saldo));
+  }
+  return [...saldos].filter(([, saldo]) => saldo !== 0).map(([id, saldo]) => ({ id, saldo }));
+}
+
+// Divide en cuotas mensuales; la última recoge los pesos que sobran
+export function planDeCuotas(total: number, cantidad: number, primera: Date) {
+  const base = Math.floor(total / cantidad);
+  return Array.from({ length: cantidad }, (_, i) => ({
+    numero: i + 1,
+    monto: i === cantidad - 1 ? total - base * (cantidad - 1) : base,
+    vence: aFechaIso(sumarMeses(primera, i)),
+  }));
+}
+
+// Los abonos cubren las cuotas en orden
+export function cuotasPagadas(cuotas: Pick<Cuota, 'id' | 'numero' | 'monto'>[], abonado: number) {
+  const pagadas = new Set<string>();
+  let acumulado = 0;
+  for (const cuota of [...cuotas].sort((a, b) => a.numero - b.numero)) {
+    acumulado += cuota.monto;
+    if (acumulado > abonado) break;
+    pagadas.add(cuota.id);
+  }
+  return pagadas;
+}
+
+export function errorDeReparto(
+  tipo: TipoReparto,
+  miembros: Pick<Miembro, 'porcentaje' | 'ingreso_reparto'>[],
+) {
+  if (tipo === 'PORCENTAJE') {
+    if (miembros.some((m) => m.porcentaje === null)) return 'Escribe el porcentaje de cada miembro.';
+    // En centésimas, para no arrastrar errores de decimales
+    const suma = miembros.reduce((total, m) => total + Math.round((m.porcentaje ?? 0) * 100), 0);
+    if (suma !== 10_000) return 'Los porcentajes deben sumar 100.';
+  }
+  if (tipo === 'PROPORCIONAL') {
+    if (miembros.some((m) => m.ingreso_reparto === null)) {
+      return 'Escribe el ingreso de cada miembro.';
+    }
+    if (miembros.every((m) => m.ingreso_reparto === 0)) {
+      return 'Al menos un ingreso debe ser mayor que cero.';
+    }
+  }
+  return null;
+}
+
+const AVISOS_POR_FRECUENCIA: Record<Frecuencia, number> = {
+  UNA_VEZ: 1,
+  SEMANAL: 8,
+  MENSUAL: 6,
+  ANUAL: 2,
+};
+
+// Momentos en que debe sonar cada aviso, con su fecha de pago
+export function avisosDe(
+  recordatorio: { proxima_fecha: string; frecuencia: Frecuencia; dias_anticipacion: number },
+  ahora: Date,
+) {
+  const { frecuencia, dias_anticipacion } = recordatorio;
+  const base = new Date(recordatorio.proxima_fecha);
+  return proximasFechas(base, frecuencia, ahora, AVISOS_POR_FRECUENCIA[frecuencia]).map((pago) => {
+    const anticipado = sumarDias(pago, -dias_anticipacion);
+    // Si el aviso anticipado ya pasó, se avisa el mismo día del pago
+    return { pago, aviso: anticipado > ahora ? anticipado : pago };
+  });
+}

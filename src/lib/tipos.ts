@@ -1,0 +1,85 @@
+export type TipoReparto = 'IGUAL' | 'PORCENTAJE' | 'PROPORCIONAL';
+export type TipoMovimiento = 'INGRESO' | 'EGRESO';
+export type Frecuencia = 'UNA_VEZ' | 'SEMANAL' | 'MENSUAL' | 'ANUAL';
+
+export type Perfil = { id: string; nombre: string };
+
+export type Hogar = {
+  id: string;
+  nombre: string;
+  codigo_invitacion: string;
+  tipo_reparto: TipoReparto;
+};
+
+export type Miembro = {
+  id: string;
+  hogar_id: string;
+  perfil_id: string;
+  rol: 'ADMIN' | 'MIEMBRO';
+  ingreso_reparto: number | null;
+  porcentaje: number | null;
+};
+
+export type Movimiento = {
+  id: string;
+  tipo: TipoMovimiento;
+  categoria: string;
+  monto: number;
+  fecha: string;
+};
+
+export type Meta = {
+  id: string;
+  nombre: string;
+  objetivo: number;
+  fecha_limite: string | null;
+  aporte_meta: { id: string; monto: number; fecha: string }[];
+};
+
+export type Gasto = {
+  id: string;
+  pagado_por: string;
+  creado_por: string;
+  descripcion: string;
+  monto: number;
+  fecha: string;
+  parte_gasto: { miembro_id: string; monto: number }[];
+};
+
+export type Deuda = {
+  id: string;
+  hogar_id: string | null;
+  parte_gasto_id: string | null;
+  acreedor_id: string | null;
+  deudor_id: string | null;
+  nombre_externo: string | null;
+  creado_por: string;
+  concepto: string;
+  monto_total: number;
+  fecha: string;
+  saldo: number;
+};
+
+export type Cuota = { id: string; deuda_id: string; numero: number; monto: number; vence: string };
+export type Abono = { id: string; creado_por: string; monto: number; fecha: string };
+
+export type Recordatorio = {
+  id: string;
+  cuota_id: string | null;
+  titulo: string;
+  proxima_fecha: string;
+  frecuencia: Frecuencia;
+  dias_anticipacion: number;
+  activo: boolean;
+};
+
+export type Contador = { id: string; nombre: string; valor_kwh: number };
+
+export type Lectura = {
+  id: string;
+  fecha: string;
+  valor: number;
+  dias: number | null;
+  consumo_kwh: number | null;
+  costo_estimado: number | null;
+};

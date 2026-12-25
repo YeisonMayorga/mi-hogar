@@ -1,28 +1,38 @@
+import { useHeaderHeight } from 'expo-router/react-navigation';
 import type { ReactNode } from 'react';
 import { KeyboardAvoidingView, ScrollView, StyleSheet, Text } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 type Props = {
-  titulo: string;
+  // Sin título, la pantalla usa el del encabezado de navegación
+  titulo?: string;
   error?: string;
   children: ReactNode;
 };
 
 export function PantallaFormulario({ titulo, error, children }: Props) {
   const insets = useSafeAreaInsets();
+  const altoEncabezado = useHeaderHeight();
 
   return (
-    <KeyboardAvoidingView behavior="padding" style={styles.pantalla}>
+    <KeyboardAvoidingView
+      behavior="padding"
+      keyboardVerticalOffset={titulo ? 0 : altoEncabezado}
+      style={styles.pantalla}
+    >
       <ScrollView
         keyboardShouldPersistTaps="handled"
         contentContainerStyle={[
           styles.contenido,
-          { paddingTop: insets.top + 24, paddingBottom: insets.bottom + 24 },
+          titulo ? styles.centrado : null,
+          { paddingTop: titulo ? insets.top + 24 : 24, paddingBottom: insets.bottom + 24 },
         ]}
       >
-        <Text accessibilityRole="header" style={styles.titulo}>
-          {titulo}
-        </Text>
+        {titulo && (
+          <Text accessibilityRole="header" style={styles.titulo}>
+            {titulo}
+          </Text>
+        )}
         {error && (
           <Text accessibilityLiveRegion="polite" style={styles.error}>
             {error}
@@ -41,9 +51,11 @@ const styles = StyleSheet.create({
   },
   contenido: {
     flexGrow: 1,
-    justifyContent: 'center',
     gap: 16,
     paddingHorizontal: 24,
+  },
+  centrado: {
+    justifyContent: 'center',
   },
   titulo: {
     marginBottom: 8,

@@ -60,10 +60,12 @@ App móvil Android de finanzas propias y compartidas del hogar, con control diar
 - GitHub para control de versiones
 
 ## Estado actual
-- Hecho: proyecto en blanco, repo en GitHub, diagramas UML, base de datos, conexión a Supabase (`src/lib/supabase.ts`), EAS configurado para generar el APK (perfil `preview`), navegación con Expo Router, registro e inicio de sesión con Supabase (`src/lib/sesion.tsx`), y PIN y huella (`src/lib/bloqueo.tsx`).
+- Hecho: proyecto en blanco, repo en GitHub, diagramas UML, base de datos, conexión a Supabase (`src/lib/supabase.ts`), EAS configurado para generar el APK (perfil `preview`), navegación con Expo Router, registro e inicio de sesión con Supabase (`src/lib/sesion.tsx`), PIN y huella (`src/lib/bloqueo.tsx`), y las pantallas de hogar, reparto, finanzas propias, metas, gastos compartidos, deudas, energía y recordatorios.
 - Pendiente, en este orden:
-  1. Hogar: crear o unirse con código
-  2. Finanzas propias, gastos compartidos, deudas, energía y recordatorios
+  1. Probar en el celular las pantallas nuevas
+  2. Generar el APK con EAS (perfil `preview`), con las variables `EXPO_PUBLIC_` en ese entorno
+  3. SMTP propio, confirmación de correo y recuperar contraseña
+  4. Salir del hogar, expulsar miembros y cambiar el código (requiere migración)
 
 ## Decisiones
 - Ingreso con correo y contraseña; Google queda para después. El nombre se envía en los metadatos del registro (`nombre`) y un trigger crea el `perfil`.
@@ -72,7 +74,8 @@ App móvil Android de finanzas propias y compartidas del hogar, con control diar
 - La interfaz maneja un hogar; las tablas admiten varios.
 - Solo el administrador configura el reparto: igual, porcentaje o proporcional al ingreso.
 - Dinero en pesos colombianos enteros (`bigint`).
-- Los recordatorios se notifican con notificaciones locales.
+- Los recordatorios se notifican con notificaciones locales, a las 9:00 a. m. Se reprograman al abrir la app (`src/lib/avisos.ts`).
+- Las consultas y mutaciones pasan por `src/lib/consultas.ts`; los cálculos puros van en `src/lib/calculos.ts`.
 
 ## Base de datos
 - Diagramas en `docs/`, esquema en `supabase/migrations/`.

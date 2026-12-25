@@ -38,3 +38,90 @@ export const esquemaPin = z
 
 export type DatosDesbloqueo = z.infer<typeof esquemaDesbloqueo>;
 export type DatosPin = z.infer<typeof esquemaPin>;
+
+const texto = (mensaje: string, maximo = 80) =>
+  z.string().trim().min(1, mensaje).max(maximo, `Usa máximo ${maximo} caracteres`);
+
+// Los formularios guardan los números como texto y se convierten al enviar
+const monto = z
+  .string()
+  .regex(/^\d{1,12}$/, 'Escribe un monto')
+  .refine((valor) => Number(valor) > 0, 'Debe ser mayor que cero');
+
+const decimal = (mensaje: string) =>
+  z
+    .string()
+    .trim()
+    .regex(/^\d{1,8}([.,]\d{1,2})?$/, mensaje);
+
+const fecha = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Elige una fecha');
+
+export const esquemaCrearHogar = z.object({ nombre: texto('Escribe el nombre del hogar') });
+
+export const esquemaUnirse = z.object({
+  codigo: z.string().trim().length(8, 'El código tiene 8 caracteres'),
+});
+
+export const esquemaMovimiento = z.object({
+  tipo: z.enum(['INGRESO', 'EGRESO']),
+  categoria: z.string().min(1, 'Elige una categoría'),
+  monto,
+  fecha,
+});
+
+export const esquemaMeta = z.object({
+  nombre: texto('Escribe el nombre de la meta'),
+  objetivo: monto,
+  fechaLimite: z.string(),
+});
+
+export const esquemaMontoFecha = z.object({ monto, fecha });
+
+export const esquemaGasto = z.object({
+  descripcion: texto('Escribe en qué se gastó'),
+  monto,
+  pagadoPor: z.string().min(1, 'Elige quién pagó'),
+  fecha,
+});
+
+export const esquemaDeuda = z
+  .object({
+    direccion: z.enum(['DEBO', 'ME_DEBEN']),
+    persona: z.string().min(1, 'Elige una persona'),
+    nombreExterno: z.string().trim().max(80, 'Usa máximo 80 caracteres'),
+    concepto: texto('Escribe el concepto'),
+    monto,
+    fecha,
+    cuotas: z.string().regex(/^\d{0,2}$/, 'Escribe un número'),
+    primeraCuota: fecha,
+    recordar: z.enum(['SI', 'NO']),
+  })
+  .refine((datos) => datos.persona !== 'OTRA' || datos.nombreExterno.length > 0, {
+    path: ['nombreExterno'],
+    message: 'Escribe el nombre',
+  })
+  .refine((datos) => Number(datos.cuotas) <= 60, {
+    path: ['cuotas'],
+    message: 'Usa máximo 60 cuotas',
+  })
+  .refine((datos) => Number(datos.monto) >= Number(datos.cuotas), {
+    path: ['cuotas'],
+    message: 'Hay más cuotas que pesos',
+  });
+
+export const esquemaRecordatorio = z.object({
+  titulo: texto('Escribe qué hay que pagar'),
+  fecha,
+  frecuencia: z.enum(['UNA_VEZ', 'SEMANAL', 'MENSUAL', 'ANUAL']),
+  anticipacion: z.enum(['0', '1', '3', '7']),
+});
+
+export const esquemaContador = z.object({
+  nombre: texto('Escribe un nombre'),
+  valorKwh: decimal('Escribe el valor, por ejemplo 812,50'),
+});
+
+export const esquemaLectura = z.object({
+  valor: decimal('Escribe la lectura del contador'),
+  fecha,
+});
