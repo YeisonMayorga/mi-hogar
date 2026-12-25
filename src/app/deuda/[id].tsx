@@ -11,8 +11,10 @@ import { cuotasPagadas } from '@/lib/calculos';
 import { borrar, useAccion, useDeuda, usePerfiles, useUsuarioId } from '@/lib/consultas';
 import { formatoPesos } from '@/lib/dinero';
 import { formatoFecha, hoy } from '@/lib/fechas';
+import { useVolver } from '@/lib/volver';
 
 export default function DetalleDeuda() {
+  const volver = useVolver();
   const { id } = useLocalSearchParams<{ id: string }>();
   const usuarioId = useUsuarioId();
   const consulta = useDeuda(id);
@@ -105,7 +107,7 @@ export default function DetalleDeuda() {
                       'Borrar',
                       async () => {
                         await borrarDeuda.mutateAsync();
-                        router.back();
+                        volver();
                       },
                     )
                   }

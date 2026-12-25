@@ -1,5 +1,4 @@
 import { zodResolver } from '@hookform/resolvers/zod';
-import { router } from 'expo-router';
 import { useForm } from 'react-hook-form';
 
 import { Boton } from '@/components/boton';
@@ -8,8 +7,10 @@ import { CampoTexto } from '@/components/campo-texto';
 import { PantallaFormulario } from '@/components/pantalla-formulario';
 import { useBloqueo } from '@/lib/bloqueo';
 import { esquemaPin, type DatosPin } from '@/lib/validacion';
+import { useVolver } from '@/lib/volver';
 
 export default function Pin() {
+  const volver = useVolver();
   const { tienePin, activarPin } = useBloqueo();
   const { control, handleSubmit, setError, formState } = useForm<DatosPin>({
     resolver: zodResolver(esquemaPin),
@@ -19,7 +20,7 @@ export default function Pin() {
   const guardar = handleSubmit(async ({ pin }) => {
     try {
       await activarPin(pin);
-      router.back();
+      volver();
     } catch {
       setError('root', { message: 'No se pudo guardar el PIN. Intenta de nuevo.' });
     }
@@ -48,8 +49,8 @@ export default function Pin() {
         autoComplete="off"
         maxLength={6}
       />
-      <Boton titulo="Guardar PIN" onPress={guardar} cargando={formState.isSubmitting} />
-      <BotonTexto titulo="Cancelar" onPress={() => router.back()} />
+      <Boton titulo="Guardar PIN" onPress={guardar} cargando={formState.isSubmitting || formState.isSubmitSuccessful} />
+      <BotonTexto titulo="Cancelar" onPress={volver} />
     </PantallaFormulario>
   );
 }

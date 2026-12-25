@@ -1,5 +1,5 @@
 import { zodResolver } from '@hookform/resolvers/zod';
-import { router, useLocalSearchParams } from 'expo-router';
+import { useLocalSearchParams } from 'expo-router';
 import { useForm } from 'react-hook-form';
 
 import { Boton } from '@/components/boton';
@@ -14,6 +14,7 @@ import { mensajeError } from '@/lib/errores';
 import { supabase } from '@/lib/supabase';
 import type { Contador } from '@/lib/tipos';
 import { esquemaContador } from '@/lib/validacion';
+import { useVolver } from '@/lib/volver';
 
 export default function PantallaContador() {
   const { id } = useLocalSearchParams<{ id?: string }>();
@@ -28,6 +29,7 @@ export default function PantallaContador() {
 type Valores = { nombre: string; valorKwh: string };
 
 function FormularioContador({ hogarId, contador }: { hogarId: string; contador?: Contador }) {
+  const volver = useVolver();
   const { control, handleSubmit } = useForm<Valores>({
     resolver: zodResolver(esquemaContador),
     defaultValues: {
@@ -62,9 +64,9 @@ function FormularioContador({ hogarId, contador }: { hogarId: string; contador?:
       <Boton
         titulo="Guardar"
         onPress={handleSubmit((valores) =>
-          guardar.mutate(valores, { onSuccess: () => router.back() }),
+          guardar.mutate(valores, { onSuccess: volver }),
         )}
-        cargando={guardar.isPending}
+        cargando={guardar.isPending || guardar.isSuccess}
       />
       {contador && (
         <BotonTexto
@@ -76,7 +78,7 @@ function FormularioContador({ hogarId, contador }: { hogarId: string; contador?:
               'Borrar',
               async () => {
                 await eliminar.mutateAsync(contador.id);
-                router.back();
+                volver();
               },
             )
           }

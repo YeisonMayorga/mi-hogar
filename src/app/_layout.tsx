@@ -54,9 +54,18 @@ function Navegador() {
 
   const conHogar = abierta && !!hogar.data;
 
+  // Sin este destino explícito, Expo Router elige otra pantalla permitida, como la del PIN
+  const destino = !sesion
+    ? '/iniciar-sesion'
+    : bloqueo.bloqueada
+      ? '/desbloquear'
+      : conHogar
+        ? '/'
+        : '/elegir-hogar';
+
   return (
     <Stack>
-      <Stack.Protected guard={conHogar}>
+      <Stack.Protected guard={conHogar} redirectTo={destino}>
         <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
         <Stack.Screen name="hogar" options={{ title: 'Mi hogar' }} />
         <Stack.Screen name="reparto" options={{ title: 'Reparto de gastos' }} />
@@ -76,17 +85,17 @@ function Navegador() {
         <Stack.Screen name="contador" options={{ title: 'Contador de energía' }} />
         <Stack.Screen name="nueva-lectura" options={{ title: 'Nueva lectura' }} />
       </Stack.Protected>
-      <Stack.Protected guard={abierta && !hogar.data}>
+      <Stack.Protected guard={abierta && !hogar.data} redirectTo={destino}>
         <Stack.Screen name="elegir-hogar" options={{ headerShown: false }} />
       </Stack.Protected>
-      <Stack.Protected guard={abierta}>
+      <Stack.Protected guard={abierta} redirectTo={destino}>
         <Stack.Screen name="ajustes" options={{ title: 'Ajustes' }} />
         <Stack.Screen name="pin" options={{ headerShown: false }} />
       </Stack.Protected>
-      <Stack.Protected guard={!!sesion && bloqueo.bloqueada}>
+      <Stack.Protected guard={!!sesion && bloqueo.bloqueada} redirectTo={destino}>
         <Stack.Screen name="desbloquear" options={{ headerShown: false }} />
       </Stack.Protected>
-      <Stack.Protected guard={!sesion}>
+      <Stack.Protected guard={!sesion} redirectTo={destino}>
         <Stack.Screen name="iniciar-sesion" options={{ headerShown: false }} />
         <Stack.Screen name="registro" options={{ headerShown: false }} />
       </Stack.Protected>

@@ -1,5 +1,5 @@
 import { zodResolver } from '@hookform/resolvers/zod';
-import { router, useLocalSearchParams } from 'expo-router';
+import { useLocalSearchParams } from 'expo-router';
 import { useForm } from 'react-hook-form';
 
 import { Boton } from '@/components/boton';
@@ -14,10 +14,12 @@ import { ErrorApp, mensajeError } from '@/lib/errores';
 import { hoy } from '@/lib/fechas';
 import { supabase } from '@/lib/supabase';
 import { esquemaMontoFecha } from '@/lib/validacion';
+import { useVolver } from '@/lib/volver';
 
 type Valores = { monto: string; fecha: string };
 
 export default function Abonar() {
+  const volver = useVolver();
   const { id } = useLocalSearchParams<{ id: string }>();
   const saldo = useDeuda(id).data?.deuda.saldo;
   const { control, handleSubmit, setValue } = useForm<Valores>({
@@ -47,9 +49,9 @@ export default function Abonar() {
       <Boton
         titulo="Guardar abono"
         onPress={handleSubmit((valores) =>
-          guardar.mutate(valores, { onSuccess: () => router.back() }),
+          guardar.mutate(valores, { onSuccess: volver }),
         )}
-        cargando={guardar.isPending}
+        cargando={guardar.isPending || guardar.isSuccess}
       />
     </PantallaFormulario>
   );

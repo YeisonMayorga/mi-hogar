@@ -1,5 +1,5 @@
 import { zodResolver } from '@hookform/resolvers/zod';
-import { router, useLocalSearchParams } from 'expo-router';
+import { useLocalSearchParams } from 'expo-router';
 import { useForm } from 'react-hook-form';
 
 import { Boton } from '@/components/boton';
@@ -17,10 +17,12 @@ import { mensajeError } from '@/lib/errores';
 import { formatoFecha, hoy } from '@/lib/fechas';
 import { supabase } from '@/lib/supabase';
 import { esquemaMontoFecha } from '@/lib/validacion';
+import { useVolver } from '@/lib/volver';
 
 type Valores = { monto: string; fecha: string };
 
 export default function DetalleMeta() {
+  const volver = useVolver();
   const { id } = useLocalSearchParams<{ id: string }>();
   const metas = useMetas();
   const { control, handleSubmit, reset } = useForm<Valores>({
@@ -87,7 +89,7 @@ export default function DetalleMeta() {
                     'Borrar',
                     async () => {
                       await borrarMeta.mutateAsync();
-                      router.back();
+                      volver();
                     },
                   )
                 }

@@ -1,5 +1,5 @@
 import { zodResolver } from '@hookform/resolvers/zod';
-import { router, useLocalSearchParams } from 'expo-router';
+import { useLocalSearchParams } from 'expo-router';
 import { useForm } from 'react-hook-form';
 
 import { Boton } from '@/components/boton';
@@ -15,6 +15,7 @@ import { comoOpciones, NOMBRE_ACTIVO } from '@/lib/listas';
 import { supabase } from '@/lib/supabase';
 import type { Activo, TipoActivo } from '@/lib/tipos';
 import { esquemaActivo } from '@/lib/validacion';
+import { useVolver } from '@/lib/volver';
 
 export default function PantallaActivo() {
   const { id } = useLocalSearchParams<{ id?: string }>();
@@ -27,6 +28,7 @@ export default function PantallaActivo() {
 type Valores = { nombre: string; tipo: TipoActivo; valor: string };
 
 function FormularioActivo({ activo }: { activo?: Activo }) {
+  const volver = useVolver();
   const { control, handleSubmit } = useForm<Valores>({
     resolver: zodResolver(esquemaActivo),
     defaultValues: {
@@ -58,9 +60,9 @@ function FormularioActivo({ activo }: { activo?: Activo }) {
       <Boton
         titulo="Guardar"
         onPress={handleSubmit((valores) =>
-          guardar.mutate(valores, { onSuccess: () => router.back() }),
+          guardar.mutate(valores, { onSuccess: volver }),
         )}
-        cargando={guardar.isPending}
+        cargando={guardar.isPending || guardar.isSuccess}
       />
       {activo && (
         <BotonTexto
@@ -68,7 +70,7 @@ function FormularioActivo({ activo }: { activo?: Activo }) {
           onPress={() =>
             confirmar('¿Borrar el activo?', activo.nombre, 'Borrar', async () => {
               await eliminar.mutateAsync(activo.id);
-              router.back();
+              volver();
             })
           }
         />

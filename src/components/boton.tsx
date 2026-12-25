@@ -1,3 +1,4 @@
+import { useRef } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, Text } from 'react-native';
 
 type Props = {
@@ -6,14 +7,26 @@ type Props = {
   cargando?: boolean;
 };
 
+const ESPERA_ENTRE_TOQUES_MS = 600;
+
 export function Boton({ titulo, onPress, cargando = false }: Props) {
+  const ultimoToque = useRef(0);
+
+  // Un doble toque puede llegar antes de que el botón alcance a bloquearse
+  function alTocar() {
+    const ahora = Date.now();
+    if (Math.abs(ahora - ultimoToque.current) < ESPERA_ENTRE_TOQUES_MS) return;
+    ultimoToque.current = ahora;
+    onPress();
+  }
+
   return (
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={titulo}
       accessibilityState={{ disabled: cargando, busy: cargando }}
       disabled={cargando}
-      onPress={onPress}
+      onPress={alTocar}
       style={({ pressed }) => [styles.boton, (pressed || cargando) && styles.atenuado]}
     >
       {cargando ? <ActivityIndicator color="#fff" /> : <Text style={styles.texto}>{titulo}</Text>}

@@ -1,4 +1,3 @@
-import { router } from 'expo-router';
 import { useState } from 'react';
 import { TextInput } from 'react-native';
 
@@ -14,6 +13,7 @@ import { ErrorApp, mensajeError } from '@/lib/errores';
 import { comoOpciones, NOMBRE_REPARTO } from '@/lib/listas';
 import { supabase } from '@/lib/supabase';
 import type { TipoReparto } from '@/lib/tipos';
+import { useVolver } from '@/lib/volver';
 
 export default function Reparto() {
   const { data } = useHogar();
@@ -23,6 +23,7 @@ export default function Reparto() {
 const aTexto = (valor: number | null) => (valor === null ? '' : String(valor));
 
 function FormularioReparto({ hogar, miembros }: DatosHogar) {
+  const volver = useVolver();
   const { nombreDe } = usePerfiles();
   const [tipo, setTipo] = useState<TipoReparto>(hogar.tipo_reparto);
   const [porcentajes, setPorcentajes] = useState<Record<string, string>>(() =>
@@ -100,8 +101,8 @@ function FormularioReparto({ hogar, miembros }: DatosHogar) {
       )}
       <Boton
         titulo="Guardar reparto"
-        onPress={() => guardar.mutate(undefined, { onSuccess: () => router.back() })}
-        cargando={guardar.isPending}
+        onPress={() => guardar.mutate(undefined, { onSuccess: volver })}
+        cargando={guardar.isPending || guardar.isSuccess}
       />
     </PantallaFormulario>
   );

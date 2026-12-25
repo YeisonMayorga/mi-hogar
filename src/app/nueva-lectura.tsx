@@ -1,5 +1,5 @@
 import { zodResolver } from '@hookform/resolvers/zod';
-import { router, useLocalSearchParams } from 'expo-router';
+import { useLocalSearchParams } from 'expo-router';
 import { useForm } from 'react-hook-form';
 
 import { Boton } from '@/components/boton';
@@ -13,10 +13,12 @@ import { ErrorApp, mensajeError } from '@/lib/errores';
 import { formatoFecha, hoy } from '@/lib/fechas';
 import { supabase } from '@/lib/supabase';
 import { esquemaLectura } from '@/lib/validacion';
+import { useVolver } from '@/lib/volver';
 
 type Valores = { valor: string; fecha: string };
 
 export default function NuevaLectura() {
+  const volver = useVolver();
   const { contadorId } = useLocalSearchParams<{ contadorId: string }>();
   const { data: lecturas } = useLecturas(contadorId);
   const ultima = lecturas?.[0];
@@ -52,9 +54,9 @@ export default function NuevaLectura() {
       <Boton
         titulo="Guardar"
         onPress={handleSubmit((valores) =>
-          guardar.mutate(valores, { onSuccess: () => router.back() }),
+          guardar.mutate(valores, { onSuccess: volver }),
         )}
-        cargando={guardar.isPending}
+        cargando={guardar.isPending || guardar.isSuccess}
       />
     </PantallaFormulario>
   );

@@ -1,5 +1,4 @@
 import { zodResolver } from '@hookform/resolvers/zod';
-import { router } from 'expo-router';
 import { useForm, useWatch } from 'react-hook-form';
 
 import { Boton } from '@/components/boton';
@@ -14,6 +13,7 @@ import { CATEGORIAS } from '@/lib/listas';
 import { supabase } from '@/lib/supabase';
 import type { TipoMovimiento } from '@/lib/tipos';
 import { esquemaMovimiento } from '@/lib/validacion';
+import { useVolver } from '@/lib/volver';
 
 const TIPOS = [
   { valor: 'EGRESO', texto: 'Egreso' },
@@ -23,6 +23,7 @@ const TIPOS = [
 type Valores = { tipo: TipoMovimiento; categoria: string; monto: string; fecha: string };
 
 export default function NuevoMovimiento() {
+  const volver = useVolver();
   const { control, handleSubmit, setError } = useForm<Valores>({
     resolver: zodResolver(esquemaMovimiento),
     defaultValues: { tipo: 'EGRESO', categoria: '', monto: '', fecha: hoy() },
@@ -38,7 +39,7 @@ export default function NuevoMovimiento() {
       setError('categoria', { message: 'Elige una categoría' });
       return;
     }
-    guardar.mutate(valores, { onSuccess: () => router.back() });
+    guardar.mutate(valores, { onSuccess: volver });
   });
 
   return (
@@ -52,7 +53,7 @@ export default function NuevoMovimiento() {
         opciones={CATEGORIAS[tipo].map((nombre) => ({ valor: nombre, texto: nombre }))}
       />
       <CampoFecha control={control} nombre="fecha" etiqueta="Fecha" />
-      <Boton titulo="Guardar" onPress={enviar} cargando={guardar.isPending} />
+      <Boton titulo="Guardar" onPress={enviar} cargando={guardar.isPending || guardar.isSuccess} />
     </PantallaFormulario>
   );
 }

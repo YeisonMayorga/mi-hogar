@@ -1,5 +1,4 @@
 import { zodResolver } from '@hookform/resolvers/zod';
-import { router } from 'expo-router';
 import { useForm, useWatch } from 'react-hook-form';
 
 import { Boton } from '@/components/boton';
@@ -23,6 +22,7 @@ import { pedirPermisoDeAvisos } from '@/lib/notificaciones';
 import { supabase } from '@/lib/supabase';
 import type { Cuota } from '@/lib/tipos';
 import { esquemaDeuda } from '@/lib/validacion';
+import { useVolver } from '@/lib/volver';
 
 const DIRECCIONES = [
   { valor: 'DEBO', texto: 'Yo debo' },
@@ -52,6 +52,7 @@ export default function NuevaDeuda() {
 }
 
 function FormularioDeuda({ hogar, miembros }: DatosHogar) {
+  const volver = useVolver();
   const usuarioId = useUsuarioId();
   const { nombreDe } = usePerfiles();
   const { control, handleSubmit } = useForm<Valores>({
@@ -170,9 +171,9 @@ function FormularioDeuda({ hogar, miembros }: DatosHogar) {
       <Boton
         titulo="Guardar"
         onPress={handleSubmit((valores) =>
-          guardar.mutate(valores, { onSuccess: () => router.back() }),
+          guardar.mutate(valores, { onSuccess: volver }),
         )}
-        cargando={guardar.isPending}
+        cargando={guardar.isPending || guardar.isSuccess}
       />
     </PantallaFormulario>
   );

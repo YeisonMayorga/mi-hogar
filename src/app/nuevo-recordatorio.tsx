@@ -1,5 +1,4 @@
 import { zodResolver } from '@hookform/resolvers/zod';
-import { router } from 'expo-router';
 import { useForm } from 'react-hook-form';
 
 import { Boton } from '@/components/boton';
@@ -15,6 +14,7 @@ import { pedirPermisoDeAvisos } from '@/lib/notificaciones';
 import { supabase } from '@/lib/supabase';
 import type { Frecuencia } from '@/lib/tipos';
 import { esquemaRecordatorio } from '@/lib/validacion';
+import { useVolver } from '@/lib/volver';
 
 const ANTICIPACION = [
   { valor: '0', texto: 'El mismo día' },
@@ -31,6 +31,7 @@ type Valores = {
 };
 
 export default function NuevoRecordatorio() {
+  const volver = useVolver();
   const manana = sumarDias(new Date(), 1);
   const { control, handleSubmit } = useForm<Valores>({
     resolver: zodResolver(esquemaRecordatorio),
@@ -77,9 +78,9 @@ export default function NuevoRecordatorio() {
       <Boton
         titulo="Guardar"
         onPress={handleSubmit((valores) =>
-          guardar.mutate(valores, { onSuccess: () => router.back() }),
+          guardar.mutate(valores, { onSuccess: volver }),
         )}
-        cargando={guardar.isPending}
+        cargando={guardar.isPending || guardar.isSuccess}
       />
     </PantallaFormulario>
   );

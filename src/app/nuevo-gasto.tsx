@@ -1,5 +1,4 @@
 import { zodResolver } from '@hookform/resolvers/zod';
-import { router } from 'expo-router';
 import { useForm } from 'react-hook-form';
 
 import { Boton } from '@/components/boton';
@@ -22,6 +21,7 @@ import { hoy } from '@/lib/fechas';
 import { NOMBRE_REPARTO } from '@/lib/listas';
 import { supabase } from '@/lib/supabase';
 import { esquemaGasto } from '@/lib/validacion';
+import { useVolver } from '@/lib/volver';
 
 export default function NuevoGasto() {
   const { data } = useHogar();
@@ -31,6 +31,7 @@ export default function NuevoGasto() {
 type Valores = { descripcion: string; monto: string; pagadoPor: string; fecha: string };
 
 function FormularioGasto({ hogar, miembros }: DatosHogar) {
+  const volver = useVolver();
   const usuarioId = useUsuarioId();
   const { nombreDe } = usePerfiles();
   const { control, handleSubmit } = useForm<Valores>({
@@ -69,9 +70,9 @@ function FormularioGasto({ hogar, miembros }: DatosHogar) {
       <Boton
         titulo="Guardar"
         onPress={handleSubmit((valores) =>
-          guardar.mutate(valores, { onSuccess: () => router.back() }),
+          guardar.mutate(valores, { onSuccess: volver }),
         )}
-        cargando={guardar.isPending}
+        cargando={guardar.isPending || guardar.isSuccess}
       />
     </PantallaFormulario>
   );

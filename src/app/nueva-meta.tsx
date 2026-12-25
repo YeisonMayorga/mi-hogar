@@ -1,5 +1,4 @@
 import { zodResolver } from '@hookform/resolvers/zod';
-import { router } from 'expo-router';
 import { useForm } from 'react-hook-form';
 
 import { Boton } from '@/components/boton';
@@ -11,10 +10,12 @@ import { datos, useAccion } from '@/lib/consultas';
 import { mensajeError } from '@/lib/errores';
 import { supabase } from '@/lib/supabase';
 import { esquemaMeta } from '@/lib/validacion';
+import { useVolver } from '@/lib/volver';
 
 type Valores = { nombre: string; objetivo: string; fechaLimite: string };
 
 export default function NuevaMeta() {
+  const volver = useVolver();
   const { control, handleSubmit } = useForm<Valores>({
     resolver: zodResolver(esquemaMeta),
     defaultValues: { nombre: '', objetivo: '', fechaLimite: '' },
@@ -40,9 +41,9 @@ export default function NuevaMeta() {
       <Boton
         titulo="Guardar"
         onPress={handleSubmit((valores) =>
-          guardar.mutate(valores, { onSuccess: () => router.back() }),
+          guardar.mutate(valores, { onSuccess: volver }),
         )}
-        cargando={guardar.isPending}
+        cargando={guardar.isPending || guardar.isSuccess}
       />
     </PantallaFormulario>
   );
