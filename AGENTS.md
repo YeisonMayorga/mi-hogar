@@ -60,14 +60,12 @@ App móvil Android de finanzas propias y compartidas del hogar, con control diar
 - GitHub para control de versiones
 
 ## Estado actual
-- Hecho: proyecto en blanco, repo en GitHub, diagramas UML y base de datos.
+- Hecho: proyecto en blanco, repo en GitHub, diagramas UML, base de datos, conexión a Supabase (`src/lib/supabase.ts`), EAS configurado para generar el APK (perfil `preview`) y navegación con Expo Router (la sesión en `src/lib/sesion.tsx` es provisional, en memoria).
 - Pendiente, en este orden:
-  1. Conectar la app a Supabase
-  2. Navegación con Expo Router
-  3. Registro e inicio de sesión
-  4. PIN y huella
-  5. Hogar: crear o unirse con código
-  6. Finanzas propias, gastos compartidos, deudas, energía y recordatorios
+  1. Registro e inicio de sesión
+  2. PIN y huella
+  3. Hogar: crear o unirse con código
+  4. Finanzas propias, gastos compartidos, deudas, energía y recordatorios
 
 ## Decisiones
 - Ingreso con correo y contraseña; Google queda para después. El nombre se envía en los metadatos del registro (`nombre`) y un trigger crea el `perfil`.

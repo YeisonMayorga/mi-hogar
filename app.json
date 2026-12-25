@@ -2,6 +2,7 @@
   "expo": {
     "name": "mi-hogar",
     "slug": "mi-hogar",
+    "scheme": "mihogar",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
@@ -23,8 +24,12 @@
       "favicon": "./assets/favicon.png"
     },
     "plugins": [
-      "expo-sqlite"
+      "expo-sqlite",
+      "expo-router"
     ],
+    "experiments": {
+      "typedRoutes": true
+    },
     "extra": {
       "eas": {
         "projectId": "757ded50-ab9e-4056-a9dd-9ef025013793"
