@@ -40,6 +40,7 @@ export default function Ajustes() {
                 'La app se abrirá sin pedir PIN ni huella.',
                 'Quitar',
                 quitarPin,
+                { icono: 'lock-open' },
               )
             }
           />

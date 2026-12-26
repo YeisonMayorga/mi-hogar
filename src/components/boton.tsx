@@ -11,11 +11,12 @@ type Props = {
   onPress: () => void;
   cargando?: boolean;
   icono?: NombreIcono;
+  peligro?: boolean;
 };
 
 const ESPERA_ENTRE_TOQUES_MS = 600;
 
-export function Boton({ titulo, onPress, cargando = false, icono }: Props) {
+export function Boton({ titulo, onPress, cargando = false, icono, peligro = false }: Props) {
   const ultimoToque = useRef(0);
 
   // Un doble toque puede llegar antes de que el botón alcance a bloquearse
@@ -33,10 +34,10 @@ export function Boton({ titulo, onPress, cargando = false, icono }: Props) {
       accessibilityState={{ disabled: cargando, busy: cargando }}
       disabled={cargando}
       onPress={alTocar}
-      style={styles.boton}
+      style={[styles.boton, peligro && styles.peligro]}
     >
       <LinearGradient
-        colors={degradados.boton}
+        colors={peligro ? degradados.peligro : degradados.boton}
         start={{ x: 0, y: 0 }}
         end={{ x: 1, y: 1 }}
         style={[styles.fondo, cargando && styles.atenuado]}
@@ -58,6 +59,9 @@ const styles = StyleSheet.create({
   boton: {
     borderRadius: radios.campo + 2,
     boxShadow: sombras.boton,
+  },
+  peligro: {
+    boxShadow: sombras.peligro,
   },
   fondo: {
     minHeight: 54,

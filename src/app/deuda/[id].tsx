@@ -74,6 +74,7 @@ export default function DetalleDeuda() {
                         `Se registra un abono de ${formatoPesos(deuda.saldo)} con fecha de hoy.`,
                         'Marcar',
                         () => pagarTodo.mutateAsync(deuda.saldo),
+                        { icono: 'check-circle', peligro: false },
                       )
                     }
                   />

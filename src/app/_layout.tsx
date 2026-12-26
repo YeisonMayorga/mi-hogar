@@ -10,6 +10,7 @@ import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
 import { AppState } from 'react-native';
 
+import { Dialogo } from '@/components/dialogo';
 import { PantallaCarga } from '@/components/pantalla-carga';
 import { SinConexion } from '@/components/sin-conexion';
 import { useDatosDeLaCuenta } from '@/lib/avisos';
@@ -43,6 +44,7 @@ export default function RootLayout() {
       <SesionProvider>
         <BloqueoProvider>
           <Navegador />
+          <Dialogo />
         </BloqueoProvider>
         <StatusBar style="dark" />
       </SesionProvider>

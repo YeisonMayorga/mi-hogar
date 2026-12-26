@@ -1,21 +1,47 @@
-import { Alert } from 'react-native';
+import type { NombreIcono } from '@/components/icono';
 
-import { mensajeError } from '@/lib/errores';
+export type DatosDialogo = {
+  titulo: string;
+  detalle: string;
+  icono: NombreIcono;
+  peligro: boolean;
+  accion: string;
+  // Sin esto solo informa y tiene un único botón
+  alConfirmar?: () => Promise<unknown>;
+};
 
+let actual: DatosDialogo | null = null;
+const oyentes = new Set<() => void>();
+
+function mostrar(dialogo: DatosDialogo | null) {
+  actual = dialogo;
+  oyentes.forEach((avisarCambio) => avisarCambio());
+}
+
+export const dialogoActual = () => actual;
+
+export function alCambiarDialogo(oyente: () => void) {
+  oyentes.add(oyente);
+  return () => {
+    oyentes.delete(oyente);
+  };
+}
+
+export const cerrarDialogo = () => mostrar(null);
+
+type Estilo = { icono?: NombreIcono; peligro?: boolean };
+
+// Pregunta antes de hacer algo. La ventana la dibuja <Dialogo />, en src/app/_layout.tsx
 export function confirmar(
   titulo: string,
   detalle: string,
   accion: string,
   alConfirmar: () => Promise<unknown>,
+  { icono = 'delete-outline', peligro = true }: Estilo = {},
 ) {
-  Alert.alert(titulo, detalle, [
-    { text: 'Cancelar', style: 'cancel' },
-    {
-      text: accion,
-      style: 'destructive',
-      onPress: () => {
-        alConfirmar().catch((error) => Alert.alert('No se pudo completar', mensajeError(error)));
-      },
-    },
-  ]);
+  mostrar({ titulo, detalle, accion, alConfirmar, icono, peligro });
+}
+
+export function avisar(titulo: string, detalle: string, icono: NombreIcono = 'error-outline') {
+  mostrar({ titulo, detalle, accion: 'Entendido', icono, peligro: false });
 }

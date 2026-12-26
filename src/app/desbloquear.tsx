@@ -1,11 +1,11 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
-import { Alert } from 'react-native';
 
 import { Boton } from '@/components/boton';
 import { BotonTexto } from '@/components/boton-texto';
 import { CampoTexto } from '@/components/campo-texto';
+import { avisar, confirmar } from '@/components/confirmar';
 import { PantallaFormulario } from '@/components/pantalla-formulario';
 import { useBloqueo } from '@/lib/bloqueo';
 import { hayHuella } from '@/lib/huella';
@@ -38,7 +38,7 @@ export default function Desbloquear() {
               : `PIN incorrecto. Te quedan ${restantes} intentos.`,
         });
       } else if (resultado.estado === 'agotado') {
-        Alert.alert(
+        avisar(
           'Sesión cerrada',
           'Se agotaron los intentos. Entra con tu correo y contraseña y crea un PIN nuevo.',
         );
@@ -57,21 +57,12 @@ export default function Desbloquear() {
   }
 
   function confirmarOlvido() {
-    Alert.alert(
+    confirmar(
       '¿Olvidaste tu PIN?',
       'Se cerrará la sesión y se borrará el PIN. Entrarás con tu correo y contraseña.',
-      [
-        { text: 'Cancelar', style: 'cancel' },
-        {
-          text: 'Cerrar sesión',
-          style: 'destructive',
-          onPress: () => {
-            olvidarPin().catch(() => {
-              Alert.alert('No se pudo cerrar la sesión', 'Intenta de nuevo.');
-            });
-          },
-        },
-      ],
+      'Cerrar sesión',
+      olvidarPin,
+      { icono: 'logout' },
     );
   }
 
