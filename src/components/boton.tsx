@@ -1,15 +1,21 @@
+import { LinearGradient } from 'expo-linear-gradient';
 import { useRef } from 'react';
-import { ActivityIndicator, Pressable, StyleSheet, Text } from 'react-native';
+import { ActivityIndicator, StyleSheet, Text } from 'react-native';
+
+import { Icono, type NombreIcono } from '@/components/icono';
+import { Presionable } from '@/components/presionable';
+import { colores, degradados, fuentes, radios, sombras } from '@/lib/tema';
 
 type Props = {
   titulo: string;
   onPress: () => void;
   cargando?: boolean;
+  icono?: NombreIcono;
 };
 
 const ESPERA_ENTRE_TOQUES_MS = 600;
 
-export function Boton({ titulo, onPress, cargando = false }: Props) {
+export function Boton({ titulo, onPress, cargando = false, icono }: Props) {
   const ultimoToque = useRef(0);
 
   // Un doble toque puede llegar antes de que el botón alcance a bloquearse
@@ -21,34 +27,56 @@ export function Boton({ titulo, onPress, cargando = false }: Props) {
   }
 
   return (
-    <Pressable
+    <Presionable
       accessibilityRole="button"
       accessibilityLabel={titulo}
       accessibilityState={{ disabled: cargando, busy: cargando }}
       disabled={cargando}
       onPress={alTocar}
-      style={({ pressed }) => [styles.boton, (pressed || cargando) && styles.atenuado]}
+      style={styles.boton}
     >
-      {cargando ? <ActivityIndicator color="#fff" /> : <Text style={styles.texto}>{titulo}</Text>}
-    </Pressable>
+      <LinearGradient
+        colors={degradados.boton}
+        start={{ x: 0, y: 0 }}
+        end={{ x: 1, y: 1 }}
+        style={[styles.fondo, cargando && styles.atenuado]}
+      >
+        {cargando ? (
+          <ActivityIndicator color={colores.claro} />
+        ) : (
+          <>
+            {icono && <Icono nombre={icono} color={colores.claro} />}
+            <Text style={styles.texto}>{titulo}</Text>
+          </>
+        )}
+      </LinearGradient>
+    </Presionable>
   );
 }
 
 const styles = StyleSheet.create({
   boton: {
-    minHeight: 48,
+    borderRadius: radios.campo + 2,
+    boxShadow: sombras.boton,
+  },
+  fondo: {
+    minHeight: 54,
+    flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    paddingHorizontal: 32,
-    borderRadius: 8,
-    backgroundColor: '#1D4ED8',
+    gap: 8,
+    paddingHorizontal: 24,
+    paddingVertical: 12,
+    borderRadius: radios.campo + 2,
   },
   atenuado: {
-    opacity: 0.7,
+    opacity: 0.75,
   },
   texto: {
-    color: '#fff',
+    flexShrink: 1,
+    fontFamily: fuentes.negrita,
     fontSize: 16,
-    fontWeight: '600',
+    textAlign: 'center',
+    color: colores.claro,
   },
 });

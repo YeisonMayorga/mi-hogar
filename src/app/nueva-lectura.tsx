@@ -28,12 +28,12 @@ export default function NuevaLectura() {
   });
   const guardar = useAccion(async ({ valor, fecha }: Valores) => {
     if (lecturas?.some((lectura) => lectura.fecha === fecha)) {
-      throw new ErrorApp('Ya hay una lectura para esa fecha. Bórrala primero si quieres corregirla.');
+      throw new ErrorApp(
+        'Ya hay una lectura para esa fecha. Bórrala primero si quieres corregirla.',
+      );
     }
     await datos(
-      supabase
-        .from('lectura')
-        .insert({ contador_id: contadorId, valor: aDecimal(valor), fecha }),
+      supabase.from('lectura').insert({ contador_id: contadorId, valor: aDecimal(valor), fecha }),
     );
   });
 
@@ -53,9 +53,8 @@ export default function NuevaLectura() {
       <CampoFecha control={control} nombre="fecha" etiqueta="Fecha" maxima={new Date()} />
       <Boton
         titulo="Guardar"
-        onPress={handleSubmit((valores) =>
-          guardar.mutate(valores, { onSuccess: volver }),
-        )}
+        icono="check"
+        onPress={handleSubmit((valores) => guardar.mutate(valores, { onSuccess: volver }))}
         cargando={guardar.isPending || guardar.isSuccess}
       />
     </PantallaFormulario>

@@ -9,6 +9,7 @@ import { PantallaFormulario } from '@/components/pantalla-formulario';
 import { datos, useAccion } from '@/lib/consultas';
 import { mensajeError } from '@/lib/errores';
 import { hoy } from '@/lib/fechas';
+import { iconoDeCategoria } from '@/lib/iconos';
 import { CATEGORIAS } from '@/lib/listas';
 import { supabase } from '@/lib/supabase';
 import type { TipoMovimiento } from '@/lib/tipos';
@@ -44,16 +45,25 @@ export default function NuevoMovimiento() {
 
   return (
     <PantallaFormulario error={guardar.error ? mensajeError(guardar.error) : undefined}>
-      <CampoOpciones control={control} nombre="tipo" etiqueta="Tipo" opciones={TIPOS} />
+      <CampoOpciones control={control} nombre="tipo" etiqueta="Tipo" opciones={TIPOS} segmentado />
       <CampoMonto control={control} nombre="monto" etiqueta="Monto" />
       <CampoOpciones
         control={control}
         nombre="categoria"
         etiqueta="Categoría"
-        opciones={CATEGORIAS[tipo].map((nombre) => ({ valor: nombre, texto: nombre }))}
+        opciones={CATEGORIAS[tipo].map((nombre) => ({
+          valor: nombre,
+          texto: nombre,
+          icono: iconoDeCategoria(nombre),
+        }))}
       />
       <CampoFecha control={control} nombre="fecha" etiqueta="Fecha" />
-      <Boton titulo="Guardar" onPress={enviar} cargando={guardar.isPending || guardar.isSuccess} />
+      <Boton
+        titulo="Guardar"
+        icono="check"
+        onPress={enviar}
+        cargando={guardar.isPending || guardar.isSuccess}
+      />
     </PantallaFormulario>
   );
 }

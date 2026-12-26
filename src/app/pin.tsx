@@ -29,6 +29,7 @@ export default function Pin() {
   return (
     <PantallaFormulario
       titulo={tienePin ? 'Cambiar PIN' : 'Crear PIN'}
+      subtitulo="Protege tus cuentas en este celular"
       error={formState.errors.root?.message}
     >
       <CampoTexto
@@ -49,8 +50,13 @@ export default function Pin() {
         autoComplete="off"
         maxLength={6}
       />
-      <Boton titulo="Guardar PIN" onPress={guardar} cargando={formState.isSubmitting || formState.isSubmitSuccessful} />
-      <BotonTexto titulo="Cancelar" onPress={volver} />
+      <Boton
+        titulo="Guardar PIN"
+        icono="lock"
+        onPress={guardar}
+        cargando={formState.isSubmitting || formState.isSubmitSuccessful}
+      />
+      <BotonTexto titulo="Cancelar" plano onPress={volver} />
     </PantallaFormulario>
   );
 }

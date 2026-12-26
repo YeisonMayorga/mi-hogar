@@ -9,6 +9,7 @@ import { PantallaFormulario } from '@/components/pantalla-formulario';
 import { mensajeErrorAuth } from '@/lib/errores-auth';
 import { conIngreso } from '@/lib/sesion';
 import { supabase } from '@/lib/supabase';
+import { colores, fuentes } from '@/lib/tema';
 import { esquemaInicio, type DatosInicio } from '@/lib/validacion';
 
 export default function IniciarSesion() {
@@ -28,7 +29,11 @@ export default function IniciarSesion() {
   });
 
   return (
-    <PantallaFormulario titulo="Mi Hogar" error={formState.errors.root?.message}>
+    <PantallaFormulario
+      titulo="Mi Hogar"
+      subtitulo="Tus cuentas y las de tu casa, claras"
+      error={formState.errors.root?.message}
+    >
       <CampoTexto
         control={control}
         nombre="correo"
@@ -57,8 +62,9 @@ export default function IniciarSesion() {
 const styles = StyleSheet.create({
   enlace: {
     paddingVertical: 12,
-    fontSize: 16,
+    fontFamily: fuentes.negrita,
+    fontSize: 15,
     textAlign: 'center',
-    color: '#1D4ED8',
+    color: colores.primario,
   },
 });

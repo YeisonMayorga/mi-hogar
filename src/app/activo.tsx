@@ -11,6 +11,7 @@ import { CampoOpciones } from '@/components/opciones';
 import { PantallaFormulario } from '@/components/pantalla-formulario';
 import { borrar, datos, useAccion, useActivos } from '@/lib/consultas';
 import { mensajeError } from '@/lib/errores';
+import { ICONO_ACTIVO } from '@/lib/iconos';
 import { comoOpciones, NOMBRE_ACTIVO } from '@/lib/listas';
 import { supabase } from '@/lib/supabase';
 import type { Activo, TipoActivo } from '@/lib/tipos';
@@ -53,20 +54,24 @@ function FormularioActivo({ activo }: { activo?: Activo }) {
         control={control}
         nombre="tipo"
         etiqueta="Tipo"
-        opciones={comoOpciones(NOMBRE_ACTIVO)}
+        opciones={comoOpciones(NOMBRE_ACTIVO).map((opcion) => ({
+          ...opcion,
+          icono: ICONO_ACTIVO[opcion.valor],
+        }))}
       />
       <CampoTexto control={control} nombre="nombre" etiqueta="Nombre" />
       <CampoMonto control={control} nombre="valor" etiqueta="Valor actual" />
       <Boton
         titulo="Guardar"
-        onPress={handleSubmit((valores) =>
-          guardar.mutate(valores, { onSuccess: volver }),
-        )}
+        icono="check"
+        onPress={handleSubmit((valores) => guardar.mutate(valores, { onSuccess: volver }))}
         cargando={guardar.isPending || guardar.isSuccess}
       />
       {activo && (
         <BotonTexto
           titulo="Borrar activo"
+          icono="delete-outline"
+          peligro
           onPress={() =>
             confirmar('¿Borrar el activo?', activo.nombre, 'Borrar', async () => {
               await eliminar.mutateAsync(activo.id);

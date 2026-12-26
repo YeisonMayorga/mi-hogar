@@ -7,6 +7,8 @@ import { BotonTexto } from '@/components/boton-texto';
 import { CampoMonto } from '@/components/campo-monto';
 import { CampoTexto } from '@/components/campo-texto';
 import { Fila } from '@/components/fila';
+import { BarraPartes } from '@/components/graficas';
+import type { NombreIcono } from '@/components/icono';
 import { CampoOpciones } from '@/components/opciones';
 import { PantallaFormulario } from '@/components/pantalla-formulario';
 import { Dato, Nota, Tarjeta } from '@/components/tarjeta';
@@ -23,6 +25,19 @@ const NOMBRE_CREDITO = {
   VIVIENDA: 'Vivienda en pesos',
 };
 type TipoCredito = keyof typeof NOMBRE_CREDITO;
+
+const ICONO_CREDITO: Record<TipoCredito, NombreIcono> = {
+  TARJETA: 'credit-card',
+  AVANCE: 'local-atm',
+  LIBRE: 'payments',
+  VEHICULO: 'directions-car',
+  VIVIENDA: 'home',
+};
+
+const OPCIONES_CREDITO = comoOpciones(NOMBRE_CREDITO).map((opcion) => ({
+  ...opcion,
+  icono: ICONO_CREDITO[opcion.valor],
+}));
 
 const TASAS = [
   { valor: 'EA', texto: 'Efectiva anual (E.A.)' },
@@ -87,7 +102,7 @@ export default function Simulador() {
         control={control}
         nombre="tipo"
         etiqueta="Tipo de crédito"
-        opciones={comoOpciones(NOMBRE_CREDITO)}
+        opciones={OPCIONES_CREDITO}
       />
       <Nota>
         {esTarjeta(tipo)
@@ -121,6 +136,7 @@ export default function Simulador() {
       />
       <Boton
         titulo="Simular"
+        icono="calculate"
         onPress={handleSubmit((valores) => setResultado(calcular(valores)))}
       />
       {resultado && <Resultado {...resultado} />}
@@ -142,17 +158,19 @@ function Resultado({
   const ultima = normal.pagos[normal.pagos.length - 1].total;
   const visibles = verTodo ? pagos : pagos.slice(0, PAGOS_VISIBLES);
 
+  const partes = [
+    { nombre: 'Monto prestado', valor: monto },
+    { nombre: 'Intereses', valor: normal.intereses },
+    ...(normal.cargos > 0 ? [{ nombre: 'Seguros y manejo', valor: normal.cargos }] : []),
+  ];
+
   return (
     <>
-      <Tarjeta titulo="Resultado">
+      <Tarjeta titulo="Resultado" icono="insights">
         <Dato etiqueta="Primera cuota" valor={formatoPesos(primera)} />
         <Dato etiqueta="Última cuota" valor={formatoPesos(ultima)} />
-        <Dato etiqueta="Monto" valor={formatoPesos(monto)} />
-        <Dato etiqueta="Intereses" valor={formatoPesos(normal.intereses)} tono="negativo" />
-        {normal.cargos > 0 && (
-          <Dato etiqueta="Seguros y manejo" valor={formatoPesos(normal.cargos)} tono="negativo" />
-        )}
         <Dato etiqueta="Total que pagas" valor={formatoPesos(normal.total)} />
+        <BarraPartes partes={partes} />
         <Nota>
           {sinIntereses
             ? 'Las compras a 1 cuota normalmente no cobran intereses. Confírmalo con tu banco.'
@@ -161,7 +179,7 @@ function Resultado({
       </Tarjeta>
 
       {conAbono && (
-        <Tarjeta titulo={`Con ${formatoPesos(abonoExtra)} extra al mes`}>
+        <Tarjeta titulo={`Con ${formatoPesos(abonoExtra)} extra al mes`} icono="trending-down">
           <Dato
             etiqueta="Terminas en"
             valor={`${conAbono.pagos.length} de ${normal.pagos.length} meses`}
@@ -175,7 +193,10 @@ function Resultado({
         </Tarjeta>
       )}
 
-      <Tarjeta titulo={conAbono ? 'Plan de pagos con abono extra' : 'Plan de pagos'}>
+      <Tarjeta
+        titulo={conAbono ? 'Plan de pagos con abono extra' : 'Plan de pagos'}
+        icono="format-list-numbered"
+      >
         {visibles.map((pago) => (
           <Fila
             key={pago.numero}

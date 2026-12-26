@@ -1,8 +1,10 @@
 import { DateTimePickerAndroid } from '@react-native-community/datetimepicker';
 import { Controller, type Control, type FieldValues, type Path } from 'react-hook-form';
-import { Pressable, StyleSheet, Text } from 'react-native';
+import { StyleSheet, Text } from 'react-native';
 
 import { Campo, estilosEntrada } from '@/components/campo';
+import { Icono } from '@/components/icono';
+import { Presionable } from '@/components/presionable';
 import { aFechaIso, deFechaIso, formatoFecha } from '@/lib/fechas';
 
 type Props<T extends FieldValues> = {
@@ -29,7 +31,8 @@ export function CampoFecha<T extends FieldValues>({
         const texto = valor ? formatoFecha(valor) : 'Sin fecha';
         return (
           <Campo etiqueta={etiqueta} error={fieldState.error?.message}>
-            <Pressable
+            <Presionable
+              escala={0.98}
               accessibilityRole="button"
               accessibilityLabel={`${etiqueta}: ${texto}`}
               onPress={() =>
@@ -42,13 +45,14 @@ export function CampoFecha<T extends FieldValues>({
                 })
               }
               style={[
-                estilosEntrada.entrada,
+                estilosEntrada.caja,
                 styles.boton,
                 fieldState.error && estilosEntrada.conError,
               ]}
             >
-              <Text style={styles.texto}>{texto}</Text>
-            </Pressable>
+              <Icono nombre="event" />
+              <Text style={estilosEntrada.texto}>{texto}</Text>
+            </Presionable>
           </Campo>
         );
       }}
@@ -58,9 +62,7 @@ export function CampoFecha<T extends FieldValues>({
 
 const styles = StyleSheet.create({
   boton: {
-    justifyContent: 'center',
-  },
-  texto: {
-    fontSize: 16,
+    gap: 10,
+    paddingHorizontal: 16,
   },
 });

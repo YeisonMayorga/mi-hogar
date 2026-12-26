@@ -1,8 +1,7 @@
 import { useState } from 'react';
-import { TextInput } from 'react-native';
 
 import { Boton } from '@/components/boton';
-import { Campo, estilosEntrada } from '@/components/campo';
+import { Campo, Entrada } from '@/components/campo';
 import { Opciones } from '@/components/opciones';
 import { PantallaFormulario } from '@/components/pantalla-formulario';
 import { Nota } from '@/components/tarjeta';
@@ -68,13 +67,12 @@ function FormularioReparto({ hogar, miembros }: DatosHogar) {
       {tipo === 'PORCENTAJE' &&
         miembros.map((m) => (
           <Campo key={m.id} etiqueta={`Porcentaje: ${nombreDe(m.perfil_id)}`}>
-            <TextInput
+            <Entrada
               accessibilityLabel={`Porcentaje: ${nombreDe(m.perfil_id)}`}
               keyboardType="decimal-pad"
               maxLength={6}
               value={porcentajes[m.id] ?? ''}
               onChangeText={(texto) => setPorcentajes((previo) => ({ ...previo, [m.id]: texto }))}
-              style={estilosEntrada.entrada}
             />
           </Campo>
         ))}
@@ -83,17 +81,19 @@ function FormularioReparto({ hogar, miembros }: DatosHogar) {
           <Nota>Todos los miembros del hogar pueden ver estos ingresos.</Nota>
           {miembros.map((m) => (
             <Campo key={m.id} etiqueta={`Ingreso: ${nombreDe(m.perfil_id)}`}>
-              <TextInput
+              <Entrada
                 accessibilityLabel={`Ingreso: ${nombreDe(m.perfil_id)}`}
                 keyboardType="number-pad"
                 value={ingresos[m.id] ? `$ ${conMiles(ingresos[m.id])}` : ''}
                 onChangeText={(texto) =>
                   setIngresos((previo) => ({
                     ...previo,
-                    [m.id]: texto.replace(/\D/g, '').replace(/^0+(?=\d)/, '').slice(0, 12),
+                    [m.id]: texto
+                      .replace(/\D/g, '')
+                      .replace(/^0+(?=\d)/, '')
+                      .slice(0, 12),
                   }))
                 }
-                style={estilosEntrada.entrada}
               />
             </Campo>
           ))}

@@ -5,7 +5,7 @@ import { useForm } from 'react-hook-form';
 import { Boton } from '@/components/boton';
 import { BotonSalir } from '@/components/boton-salir';
 import { CampoTexto } from '@/components/campo-texto';
-import { Opciones } from '@/components/opciones';
+import { Segmentos } from '@/components/opciones';
 import { PantallaFormulario } from '@/components/pantalla-formulario';
 import { datos, useAccion } from '@/lib/consultas';
 import { mensajeError } from '@/lib/errores';
@@ -39,9 +39,10 @@ export default function ElegirHogar() {
   return (
     <PantallaFormulario
       titulo="Tu hogar"
+      subtitulo="Crea uno nuevo o entra al de tu familia"
       error={accion.error ? mensajeError(accion.error) : undefined}
     >
-      <Opciones opciones={OPCIONES} valor={modo} onCambio={setModo} />
+      <Segmentos opciones={OPCIONES} valor={modo} onCambio={setModo} />
       {modo === 'CREAR' ? (
         <>
           <CampoTexto

@@ -1,7 +1,6 @@
 import { Controller, type Control, type FieldValues, type Path } from 'react-hook-form';
-import { TextInput } from 'react-native';
 
-import { Campo, estilosEntrada } from '@/components/campo';
+import { Campo, Entrada } from '@/components/campo';
 import { conMiles } from '@/lib/dinero';
 
 type Props<T extends FieldValues> = {
@@ -18,7 +17,7 @@ export function CampoMonto<T extends FieldValues>({ control, nombre, etiqueta }:
       name={nombre}
       render={({ field, fieldState }) => (
         <Campo etiqueta={etiqueta} error={fieldState.error?.message}>
-          <TextInput
+          <Entrada
             ref={field.ref}
             accessibilityLabel={etiqueta}
             keyboardType="number-pad"
@@ -28,7 +27,7 @@ export function CampoMonto<T extends FieldValues>({ control, nombre, etiqueta }:
               field.onChange(texto.replace(/\D/g, '').replace(/^0+/, '').slice(0, 12))
             }
             onBlur={field.onBlur}
-            style={[estilosEntrada.entrada, fieldState.error && estilosEntrada.conError]}
+            conError={!!fieldState.error}
           />
         </Campo>
       )}

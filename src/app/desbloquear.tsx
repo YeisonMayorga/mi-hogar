@@ -76,7 +76,11 @@ export default function Desbloquear() {
   }
 
   return (
-    <PantallaFormulario titulo="Desbloquear" error={formState.errors.root?.message}>
+    <PantallaFormulario
+      titulo="Desbloquear"
+      subtitulo="Escribe tu PIN para continuar"
+      error={formState.errors.root?.message}
+    >
       <CampoTexto
         control={control}
         nombre="pin"
@@ -87,9 +91,14 @@ export default function Desbloquear() {
         maxLength={6}
         onSubmitEditing={() => entrar()}
       />
-      <Boton titulo="Desbloquear" onPress={entrar} cargando={formState.isSubmitting} />
-      {conHuella && <BotonTexto titulo="Usar huella" onPress={usarHuella} />}
-      <BotonTexto titulo="Olvidé mi PIN" onPress={confirmarOlvido} />
+      <Boton
+        titulo="Desbloquear"
+        icono="lock-open"
+        onPress={entrar}
+        cargando={formState.isSubmitting}
+      />
+      {conHuella && <BotonTexto titulo="Usar huella" icono="fingerprint" onPress={usarHuella} />}
+      <BotonTexto titulo="Olvidé mi PIN" plano onPress={confirmarOlvido} />
     </PantallaFormulario>
   );
 }

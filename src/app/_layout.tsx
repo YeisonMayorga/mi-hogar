@@ -1,17 +1,32 @@
+import { Manrope_400Regular } from '@expo-google-fonts/manrope/400Regular';
+import { Manrope_500Medium } from '@expo-google-fonts/manrope/500Medium';
+import { Manrope_600SemiBold } from '@expo-google-fonts/manrope/600SemiBold';
+import { Manrope_700Bold } from '@expo-google-fonts/manrope/700Bold';
+import { Manrope_800ExtraBold } from '@expo-google-fonts/manrope/800ExtraBold';
 import { focusManager, QueryClientProvider } from '@tanstack/react-query';
+import { useFonts } from 'expo-font';
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
-import { ActivityIndicator, AppState, StyleSheet, View } from 'react-native';
+import { AppState } from 'react-native';
 
+import { PantallaCarga } from '@/components/pantalla-carga';
 import { SinConexion } from '@/components/sin-conexion';
 import { useDatosDeLaCuenta } from '@/lib/avisos';
 import { BloqueoProvider, useBloqueo } from '@/lib/bloqueo';
-import { colores } from '@/lib/colores';
 import { queryClient, useHogar } from '@/lib/consultas';
 import { SesionProvider, useSesion } from '@/lib/sesion';
+import { colores, fuentes } from '@/lib/tema';
 
 export default function RootLayout() {
+  const [fuentesListas, errorFuentes] = useFonts({
+    Manrope_400Regular,
+    Manrope_500Medium,
+    Manrope_600SemiBold,
+    Manrope_700Bold,
+    Manrope_800ExtraBold,
+  });
+
   useEffect(() => {
     // Al volver a la app se actualizan los datos que otros miembros pudieron cambiar
     const suscripcion = AppState.addEventListener('change', (estado) => {
@@ -19,6 +34,9 @@ export default function RootLayout() {
     });
     return () => suscripcion.remove();
   }, []);
+
+  // Si las fuentes fallan, la app sigue con las del celular
+  if (!fuentesListas && !errorFuentes) return <PantallaCarga />;
 
   return (
     <QueryClientProvider client={queryClient}>
@@ -41,11 +59,7 @@ function Navegador() {
   const abierta = !!sesion && !bloqueo.bloqueada;
 
   if (cargando || bloqueo.cargando || (abierta && hogar.isLoading)) {
-    return (
-      <View style={styles.carga}>
-        <ActivityIndicator accessibilityLabel="Cargando" size="large" color={colores.primario} />
-      </View>
-    );
+    return <PantallaCarga />;
   }
 
   if (abierta && hogar.data === undefined) {
@@ -64,7 +78,16 @@ function Navegador() {
         : '/elegir-hogar';
 
   return (
-    <Stack>
+    <Stack
+      screenOptions={{
+        animation: 'slide_from_right',
+        contentStyle: { backgroundColor: colores.fondo },
+        headerShadowVisible: false,
+        headerStyle: { backgroundColor: colores.fondo },
+        headerTintColor: colores.tinta,
+        headerTitleStyle: { fontFamily: fuentes.negrita, fontSize: 18 },
+      }}
+    >
       <Stack.Protected guard={conHogar} redirectTo={destino}>
         <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
         <Stack.Screen name="hogar" options={{ title: 'Mi hogar' }} />
@@ -102,12 +125,3 @@ function Navegador() {
     </Stack>
   );
 }
-
-const styles = StyleSheet.create({
-  carga: {
-    flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: '#fff',
-  },
-});

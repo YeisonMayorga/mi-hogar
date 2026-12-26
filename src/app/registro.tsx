@@ -9,6 +9,7 @@ import { PantallaFormulario } from '@/components/pantalla-formulario';
 import { mensajeErrorAuth } from '@/lib/errores-auth';
 import { conIngreso } from '@/lib/sesion';
 import { supabase } from '@/lib/supabase';
+import { colores, fuentes } from '@/lib/tema';
 import { esquemaRegistro, type DatosRegistro } from '@/lib/validacion';
 
 export default function Registro() {
@@ -30,12 +31,18 @@ export default function Registro() {
       setError('root', { message: mensajeErrorAuth(error) });
     } else if (!data.session) {
       // Solo ocurre si se activa "Confirm email" en Supabase
-      setError('root', { message: 'Revisa tu correo para confirmar la cuenta y luego inicia sesión.' });
+      setError('root', {
+        message: 'Revisa tu correo para confirmar la cuenta y luego inicia sesión.',
+      });
     }
   });
 
   return (
-    <PantallaFormulario titulo="Crear cuenta" error={formState.errors.root?.message}>
+    <PantallaFormulario
+      titulo="Crear cuenta"
+      subtitulo="Empieza a organizar tu hogar"
+      error={formState.errors.root?.message}
+    >
       <CampoTexto
         control={control}
         nombre="nombre"
@@ -79,8 +86,9 @@ export default function Registro() {
 const styles = StyleSheet.create({
   enlace: {
     paddingVertical: 12,
-    fontSize: 16,
+    fontFamily: fuentes.negrita,
+    fontSize: 15,
     textAlign: 'center',
-    color: '#1D4ED8',
+    color: colores.primario,
   },
 });

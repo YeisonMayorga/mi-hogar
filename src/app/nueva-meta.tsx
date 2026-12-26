@@ -40,9 +40,8 @@ export default function NuevaMeta() {
       />
       <Boton
         titulo="Guardar"
-        onPress={handleSubmit((valores) =>
-          guardar.mutate(valores, { onSuccess: volver }),
-        )}
+        icono="check"
+        onPress={handleSubmit((valores) => guardar.mutate(valores, { onSuccess: volver }))}
         cargando={guardar.isPending || guardar.isSuccess}
       />
     </PantallaFormulario>

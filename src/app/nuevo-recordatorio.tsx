@@ -57,12 +57,7 @@ export default function NuevoRecordatorio() {
   return (
     <PantallaFormulario error={guardar.error ? mensajeError(guardar.error) : undefined}>
       <CampoTexto control={control} nombre="titulo" etiqueta="¿Qué hay que pagar?" />
-      <CampoFecha
-        control={control}
-        nombre="fecha"
-        etiqueta="Fecha de pago"
-        minima={manana}
-      />
+      <CampoFecha control={control} nombre="fecha" etiqueta="Fecha de pago" minima={manana} />
       <CampoOpciones
         control={control}
         nombre="frecuencia"
@@ -77,9 +72,8 @@ export default function NuevoRecordatorio() {
       />
       <Boton
         titulo="Guardar"
-        onPress={handleSubmit((valores) =>
-          guardar.mutate(valores, { onSuccess: volver }),
-        )}
+        icono="check"
+        onPress={handleSubmit((valores) => guardar.mutate(valores, { onSuccess: volver }))}
         cargando={guardar.isPending || guardar.isSuccess}
       />
     </PantallaFormulario>

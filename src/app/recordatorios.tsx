@@ -7,7 +7,7 @@ import { confirmar } from '@/components/confirmar';
 import { Consulta } from '@/components/consulta';
 import { Fila } from '@/components/fila';
 import { Pantalla } from '@/components/pantalla';
-import { Nota, Tarjeta } from '@/components/tarjeta';
+import { Nota, Tarjeta, Vacio } from '@/components/tarjeta';
 import { usePermisoDeAvisos } from '@/lib/avisos';
 import { borrar, datos, useAccion, useRecordatorios } from '@/lib/consultas';
 import { aFechaIso, formatoFecha, proximasFechas } from '@/lib/fechas';
@@ -49,21 +49,26 @@ export default function Recordatorios() {
   return (
     <Pantalla>
       {permiso.data === false && (
-        <Tarjeta titulo="Avisos desactivados">
+        <Tarjeta titulo="Avisos desactivados" icono="notifications-off">
           <Nota>El celular no mostrará los recordatorios hasta que des permiso.</Nota>
           <BotonTexto titulo="Permitir avisos" onPress={() => activarAvisos.mutate()} />
         </Tarjeta>
       )}
-      <Boton titulo="Nuevo recordatorio" onPress={() => router.push('/nuevo-recordatorio')} />
-      <Tarjeta>
+      <Boton
+        titulo="Nuevo recordatorio"
+        icono="add"
+        onPress={() => router.push('/nuevo-recordatorio')}
+      />
+      <Tarjeta titulo="Tus recordatorios" icono="event">
         <Consulta consulta={recordatorios}>
           {(lista) =>
             lista.length === 0 ? (
-              <Nota>Aún no tienes recordatorios.</Nota>
+              <Vacio icono="notifications">Aún no tienes recordatorios.</Vacio>
             ) : (
               lista.map((recordatorio) => (
                 <Fila
                   key={recordatorio.id}
+                  icono={recordatorio.activo ? 'notifications-active' : 'notifications-off'}
                   titulo={recordatorio.titulo}
                   detalle={detalleDe(recordatorio)}
                   onPress={() => alternar.mutate(recordatorio)}

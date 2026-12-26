@@ -3,10 +3,12 @@ import { useState } from 'react';
 
 import { Boton } from '@/components/boton';
 import { Consulta } from '@/components/consulta';
+import { Encabezado, Indicador } from '@/components/encabezado';
 import { Fila } from '@/components/fila';
-import { Opciones } from '@/components/opciones';
+import { Segmentos } from '@/components/opciones';
 import { Pantalla } from '@/components/pantalla';
-import { Dato, Nota, Tarjeta } from '@/components/tarjeta';
+import { Dato, Tarjeta, Vacio } from '@/components/tarjeta';
+import { balanceGeneral } from '@/lib/calculos';
 import { useDeudas, usePerfiles, useUsuarioId } from '@/lib/consultas';
 import { formatoPesos } from '@/lib/dinero';
 import { formatoFecha } from '@/lib/fechas';
@@ -25,7 +27,11 @@ export default function Deudas() {
 
   function seccion(titulo: string, lista: Deuda[], tono: 'positivo' | 'negativo') {
     return (
-      <Tarjeta titulo={titulo}>
+      <Tarjeta
+        titulo={titulo}
+        icono={tono === 'positivo' ? 'south-west' : 'north-east'}
+        orden={tono === 'positivo' ? 1 : 0}
+      >
         {filtro === 'PENDIENTES' && (
           <Dato
             etiqueta="Total"
@@ -33,12 +39,13 @@ export default function Deudas() {
             tono={tono}
           />
         )}
-        {lista.length === 0 && <Nota>No hay nada aquí.</Nota>}
+        {lista.length === 0 && <Vacio icono="task-alt">No hay nada aquí.</Vacio>}
         {lista.map((deuda) => {
           const otro = deuda.acreedor_id === usuarioId ? deuda.deudor_id : deuda.acreedor_id;
           return (
             <Fila
               key={deuda.id}
+              persona={deuda.nombre_externo ?? nombreDe(otro)}
               titulo={deuda.nombre_externo ?? nombreDe(otro)}
               detalle={`${deuda.concepto}\n${formatoFecha(deuda.fecha)}`}
               valor={formatoPesos(filtro === 'PENDIENTES' ? deuda.saldo : deuda.monto_total)}
@@ -50,10 +57,35 @@ export default function Deudas() {
     );
   }
 
+  const resumen = deudas.data && balanceGeneral([], deudas.data, usuarioId);
+
   return (
-    <Pantalla>
-      <Boton titulo="Registrar deuda o préstamo" onPress={() => router.push('/nueva-deuda')} />
-      <Opciones opciones={FILTROS} valor={filtro} onCambio={setFiltro} />
+    <Pantalla
+      encabezado={
+        <Encabezado
+          titulo="Deudas y préstamos"
+          etiqueta="Lo que te deben menos lo que debes"
+          valor={resumen?.patrimonio}
+        >
+          <Indicador
+            icono="south-west"
+            etiqueta="Me deben"
+            valor={resumen && formatoPesos(resumen.porCobrar)}
+          />
+          <Indicador
+            icono="north-east"
+            etiqueta="Debo"
+            valor={resumen && formatoPesos(resumen.pasivos)}
+          />
+        </Encabezado>
+      }
+    >
+      <Boton
+        titulo="Registrar deuda o préstamo"
+        icono="add"
+        onPress={() => router.push('/nueva-deuda')}
+      />
+      <Segmentos opciones={FILTROS} valor={filtro} onCambio={setFiltro} />
       <Consulta consulta={deudas}>
         {(todas) => {
           const lista = todas.filter(({ saldo }) =>

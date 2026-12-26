@@ -69,9 +69,8 @@ function FormularioGasto({ hogar, miembros }: DatosHogar) {
       <Nota>Reparto: {NOMBRE_REPARTO[hogar.tipo_reparto].toLowerCase()}.</Nota>
       <Boton
         titulo="Guardar"
-        onPress={handleSubmit((valores) =>
-          guardar.mutate(valores, { onSuccess: volver }),
-        )}
+        icono="check"
+        onPress={handleSubmit((valores) => guardar.mutate(valores, { onSuccess: volver }))}
         cargando={guardar.isPending || guardar.isSuccess}
       />
     </PantallaFormulario>

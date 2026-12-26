@@ -7,7 +7,7 @@ import { BotonTexto } from '@/components/boton-texto';
 import { CampoFecha } from '@/components/campo-fecha';
 import { CampoMonto } from '@/components/campo-monto';
 import { PantallaFormulario } from '@/components/pantalla-formulario';
-import { Dato } from '@/components/tarjeta';
+import { Dato, Tarjeta } from '@/components/tarjeta';
 import { datos, useAccion, useDeuda } from '@/lib/consultas';
 import { formatoPesos } from '@/lib/dinero';
 import { ErrorApp, mensajeError } from '@/lib/errores';
@@ -36,21 +36,20 @@ export default function Abonar() {
   return (
     <PantallaFormulario error={guardar.error ? mensajeError(guardar.error) : undefined}>
       {saldo !== undefined && (
-        <>
+        <Tarjeta>
           <Dato etiqueta="Saldo pendiente" valor={formatoPesos(saldo)} />
           <BotonTexto
             titulo="Pagar todo el saldo"
             onPress={() => setValue('monto', String(saldo), { shouldValidate: true })}
           />
-        </>
+        </Tarjeta>
       )}
       <CampoMonto control={control} nombre="monto" etiqueta="Abono" />
       <CampoFecha control={control} nombre="fecha" etiqueta="Fecha" />
       <Boton
         titulo="Guardar abono"
-        onPress={handleSubmit((valores) =>
-          guardar.mutate(valores, { onSuccess: volver }),
-        )}
+        icono="check"
+        onPress={handleSubmit((valores) => guardar.mutate(valores, { onSuccess: volver }))}
         cargando={guardar.isPending || guardar.isSuccess}
       />
     </PantallaFormulario>

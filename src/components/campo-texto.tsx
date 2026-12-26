@@ -1,9 +1,12 @@
 import { Controller, type Control, type FieldValues, type Path } from 'react-hook-form';
-import { TextInput, type TextInputProps } from 'react-native';
+import type { TextInputProps } from 'react-native';
 
-import { Campo, estilosEntrada } from '@/components/campo';
+import { Campo, Entrada } from '@/components/campo';
 
-type Props<T extends FieldValues> = Omit<TextInputProps, 'value' | 'onChangeText' | 'onBlur'> & {
+type Props<T extends FieldValues> = Omit<
+  TextInputProps,
+  'value' | 'onChangeText' | 'onBlur' | 'style'
+> & {
   control: Control<T>;
   nombre: Path<T>;
   etiqueta: string;
@@ -21,14 +24,14 @@ export function CampoTexto<T extends FieldValues>({
       name={nombre}
       render={({ field, fieldState }) => (
         <Campo etiqueta={etiqueta} error={fieldState.error?.message}>
-          <TextInput
+          <Entrada
             {...inputProps}
             ref={field.ref}
             accessibilityLabel={etiqueta}
             value={field.value}
             onChangeText={field.onChange}
             onBlur={field.onBlur}
-            style={[estilosEntrada.entrada, fieldState.error && estilosEntrada.conError]}
+            conError={!!fieldState.error}
           />
         </Campo>
       )}

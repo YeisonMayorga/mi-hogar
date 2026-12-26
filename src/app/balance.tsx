@@ -5,12 +5,14 @@ import { Boton } from '@/components/boton';
 import { BotonTexto } from '@/components/boton-texto';
 import { Consulta } from '@/components/consulta';
 import { Fila } from '@/components/fila';
+import { BarraPartes } from '@/components/graficas';
 import { Pantalla } from '@/components/pantalla';
 import { Dato, Nota, Tarjeta } from '@/components/tarjeta';
 import { balanceGeneral } from '@/lib/calculos';
 import { useActivos, useDeudas, usePerfiles, useUsuarioId } from '@/lib/consultas';
 import { formatoDecimal, formatoPesos } from '@/lib/dinero';
 import { formatoFecha, hoy } from '@/lib/fechas';
+import { ICONO_ACTIVO } from '@/lib/iconos';
 import { NOMBRE_ACTIVO } from '@/lib/listas';
 import type { Activo, Deuda } from '@/lib/tipos';
 
@@ -44,18 +46,21 @@ function Reporte({ activos, deudas }: { activos: Activo[]; deudas: Deuda[] }) {
   const porCobrar = deudas.filter((d) => d.acreedor_id === usuarioId);
   const porPagar = deudas.filter((d) => d.acreedor_id !== usuarioId);
 
-  const filaDeuda = (deuda: Deuda) => (
-    <Fila
-      key={deuda.id}
-      titulo={
-        deuda.nombre_externo ??
-        nombreDe(deuda.acreedor_id === usuarioId ? deuda.deudor_id : deuda.acreedor_id)
-      }
-      detalle={deuda.concepto}
-      valor={formatoPesos(deuda.saldo)}
-      onPress={() => router.push({ pathname: '/deuda/[id]', params: { id: deuda.id } })}
-    />
-  );
+  function filaDeuda(deuda: Deuda) {
+    const otro =
+      deuda.nombre_externo ??
+      nombreDe(deuda.acreedor_id === usuarioId ? deuda.deudor_id : deuda.acreedor_id);
+    return (
+      <Fila
+        key={deuda.id}
+        persona={otro}
+        titulo={otro}
+        detalle={deuda.concepto}
+        valor={formatoPesos(deuda.saldo)}
+        onPress={() => router.push({ pathname: '/deuda/[id]', params: { id: deuda.id } })}
+      />
+    );
+  }
 
   function compartir() {
     const lineas = [
@@ -72,7 +77,7 @@ function Reporte({ activos, deudas }: { activos: Activo[]; deudas: Deuda[] }) {
 
   return (
     <>
-      <Tarjeta titulo={`Resumen al ${formatoFecha(hoy())}`}>
+      <Tarjeta titulo={`Resumen al ${formatoFecha(hoy())}`} icono="pie-chart">
         <Dato etiqueta="Total activos" valor={formatoPesos(totalActivos)} />
         <Dato etiqueta="Total pasivos" valor={formatoPesos(pasivos)} />
         <Dato
@@ -86,18 +91,29 @@ function Reporte({ activos, deudas }: { activos: Activo[]; deudas: Deuda[] }) {
             <Nota>Es la parte de tus activos que equivale a tus deudas.</Nota>
           </>
         )}
-        <BotonTexto titulo="Compartir resumen" onPress={compartir} />
+        <BotonTexto titulo="Compartir resumen" icono="share" onPress={compartir} />
       </Tarjeta>
 
-      <Boton titulo="Agregar activo" onPress={() => router.push('/activo')} />
+      <Boton titulo="Agregar activo" icono="add" onPress={() => router.push('/activo')} />
 
-      <Tarjeta titulo="Activos: lo que tienes">
-        <Dato etiqueta="Efectivo y cuentas" valor={formatoPesos(resumen.disponibles)} />
-        <Dato etiqueta="Otros activos" valor={formatoPesos(resumen.otrosActivos)} />
+      {totalActivos > 0 && (
+        <Tarjeta titulo="Cómo se reparten tus activos" icono="donut-large">
+          <BarraPartes
+            partes={[
+              { nombre: 'Efectivo y cuentas', valor: resumen.disponibles },
+              { nombre: 'Otros activos', valor: resumen.otrosActivos },
+              { nombre: 'Me deben', valor: resumen.porCobrar },
+            ]}
+          />
+        </Tarjeta>
+      )}
+
+      <Tarjeta titulo="Activos: lo que tienes" icono="account-balance-wallet">
         {activos.length === 0 && <Nota>Aún no has agregado activos.</Nota>}
         {activos.map((activo) => (
           <Fila
             key={activo.id}
+            icono={ICONO_ACTIVO[activo.tipo]}
             titulo={activo.nombre}
             detalle={`${NOMBRE_ACTIVO[activo.tipo]}. Toca para editar.`}
             valor={formatoPesos(activo.valor)}
@@ -110,12 +126,12 @@ function Reporte({ activos, deudas }: { activos: Activo[]; deudas: Deuda[] }) {
         </Nota>
       </Tarjeta>
 
-      <Tarjeta titulo="Activos: lo que te deben">
+      <Tarjeta titulo="Activos: lo que te deben" icono="south-west">
         <Dato etiqueta="Total" valor={formatoPesos(resumen.porCobrar)} />
         {porCobrar.map(filaDeuda)}
       </Tarjeta>
 
-      <Tarjeta titulo="Pasivos: lo que debes">
+      <Tarjeta titulo="Pasivos: lo que debes" icono="north-east">
         <Dato etiqueta="Total" valor={formatoPesos(pasivos)} />
         {porPagar.map(filaDeuda)}
         <Nota>Registra aquí también tarjetas y créditos con bancos.</Nota>

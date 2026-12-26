@@ -45,9 +45,7 @@ function FormularioContador({ hogarId, contador }: { hogarId: string; contador?:
         : supabase.from('contador').insert({ ...fila, hogar_id: hogarId }),
     );
   });
-  const eliminar = useAccion((id: string) =>
-    borrar('contador', id, 'Este contador ya no existe.'),
-  );
+  const eliminar = useAccion((id: string) => borrar('contador', id, 'Este contador ya no existe.'));
 
   return (
     <PantallaFormulario error={guardar.error ? mensajeError(guardar.error) : undefined}>
@@ -63,14 +61,15 @@ function FormularioContador({ hogarId, contador }: { hogarId: string; contador?:
       </Nota>
       <Boton
         titulo="Guardar"
-        onPress={handleSubmit((valores) =>
-          guardar.mutate(valores, { onSuccess: volver }),
-        )}
+        icono="check"
+        onPress={handleSubmit((valores) => guardar.mutate(valores, { onSuccess: volver }))}
         cargando={guardar.isPending || guardar.isSuccess}
       />
       {contador && (
         <BotonTexto
           titulo="Borrar contador"
+          icono="delete-outline"
+          peligro
           onPress={() =>
             confirmar(
               '¿Borrar el contador?',

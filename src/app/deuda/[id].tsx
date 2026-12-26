@@ -5,8 +5,9 @@ import { BotonTexto } from '@/components/boton-texto';
 import { confirmar } from '@/components/confirmar';
 import { Consulta } from '@/components/consulta';
 import { Fila } from '@/components/fila';
+import { BarraAvance } from '@/components/graficas';
 import { Pantalla } from '@/components/pantalla';
-import { Dato, Nota, Tarjeta } from '@/components/tarjeta';
+import { Dato, Nota, Tarjeta, Vacio } from '@/components/tarjeta';
 import { cuotasPagadas } from '@/lib/calculos';
 import { borrar, useAccion, useDeuda, usePerfiles, useUsuarioId } from '@/lib/consultas';
 import { formatoPesos } from '@/lib/dinero';
@@ -37,7 +38,8 @@ export default function DetalleDeuda() {
           const pagadas = cuotasPagadas(cuotas, deuda.monto_total - deuda.saldo);
           return (
             <>
-              <Tarjeta titulo={deuda.concepto}>
+              <Tarjeta titulo={deuda.concepto} icono="handshake">
+                <BarraAvance proporcion={1 - deuda.saldo / deuda.monto_total} />
                 <Dato etiqueta={debo ? 'Le debes a' : 'Te debe'} valor={otro} />
                 <Dato etiqueta="Fecha" valor={formatoFecha(deuda.fecha)} />
                 <Dato etiqueta="Monto total" valor={formatoPesos(deuda.monto_total)} />
@@ -52,12 +54,13 @@ export default function DetalleDeuda() {
               {deuda.saldo > 0 && (
                 <Boton
                   titulo="Registrar abono"
+                  icono="add"
                   onPress={() => router.push({ pathname: '/abonar/[id]', params: { id } })}
                 />
               )}
 
               {cuotas.length > 0 && (
-                <Tarjeta titulo="Plan de pagos">
+                <Tarjeta titulo="Plan de pagos" icono="event" orden={1}>
                   {cuotas.map((cuota) => {
                     const pagada = pagadas.has(cuota.id);
                     const vencida = !pagada && cuota.vence < hoy();
@@ -65,6 +68,7 @@ export default function DetalleDeuda() {
                     return (
                       <Fila
                         key={cuota.id}
+                        icono={pagada ? 'check-circle' : vencida ? 'error' : 'schedule'}
                         titulo={`Cuota ${cuota.numero}: ${estado}`}
                         detalle={`Vence el ${formatoFecha(cuota.vence)}`}
                         valor={formatoPesos(cuota.monto)}
@@ -75,11 +79,12 @@ export default function DetalleDeuda() {
                 </Tarjeta>
               )}
 
-              <Tarjeta titulo="Abonos">
-                {abonos.length === 0 && <Nota>Aún no hay abonos.</Nota>}
+              <Tarjeta titulo="Abonos" icono="history" orden={2}>
+                {abonos.length === 0 && <Vacio icono="payments">Aún no hay abonos.</Vacio>}
                 {abonos.map((abono) => (
                   <Fila
                     key={abono.id}
+                    icono="payments"
                     titulo={formatoPesos(abono.monto)}
                     detalle={`${formatoFecha(abono.fecha)}\nRegistró: ${nombreDe(abono.creado_por)}`}
                     onBorrar={
@@ -100,6 +105,8 @@ export default function DetalleDeuda() {
               {deuda.creado_por === usuarioId && !deuda.parte_gasto_id && abonos.length === 0 && (
                 <BotonTexto
                   titulo="Borrar deuda"
+                  icono="delete-outline"
+                  peligro
                   onPress={() =>
                     confirmar(
                       '¿Borrar la deuda?',

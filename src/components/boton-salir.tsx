@@ -8,5 +8,5 @@ export function BotonSalir() {
     cerrarSesion().catch(() => Alert.alert('No se pudo cerrar la sesión', 'Intenta de nuevo.'));
   }
 
-  return <BotonTexto titulo="Cerrar sesión" onPress={salir} />;
+  return <BotonTexto titulo="Cerrar sesión" icono="logout" peligro plano onPress={salir} />;
 }

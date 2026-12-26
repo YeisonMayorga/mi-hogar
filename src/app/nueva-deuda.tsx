@@ -142,8 +142,14 @@ function FormularioDeuda({ hogar, miembros }: DatosHogar) {
         nombre="direccion"
         etiqueta="¿Quién debe?"
         opciones={DIRECCIONES}
+        segmentado
       />
-      <CampoOpciones control={control} nombre="persona" etiqueta="¿Con quién?" opciones={personas} />
+      <CampoOpciones
+        control={control}
+        nombre="persona"
+        etiqueta="¿Con quién?"
+        opciones={personas}
+      />
       {persona === OTRA && (
         <CampoTexto control={control} nombre="nombreExterno" etiqueta="Nombre" />
       )}
@@ -159,20 +165,24 @@ function FormularioDeuda({ hogar, miembros }: DatosHogar) {
       />
       {conCuotas && (
         <>
-          <CampoFecha control={control} nombre="primeraCuota" etiqueta="Fecha de la primera cuota" />
+          <CampoFecha
+            control={control}
+            nombre="primeraCuota"
+            etiqueta="Fecha de la primera cuota"
+          />
           <CampoOpciones
             control={control}
             nombre="recordar"
             etiqueta="¿Recordarme cada cuota un día antes?"
             opciones={SI_NO}
+            segmentado
           />
         </>
       )}
       <Boton
         titulo="Guardar"
-        onPress={handleSubmit((valores) =>
-          guardar.mutate(valores, { onSuccess: volver }),
-        )}
+        icono="check"
+        onPress={handleSubmit((valores) => guardar.mutate(valores, { onSuccess: volver }))}
         cargando={guardar.isPending || guardar.isSuccess}
       />
     </PantallaFormulario>

@@ -9,8 +9,9 @@ import { CampoMonto } from '@/components/campo-monto';
 import { confirmar } from '@/components/confirmar';
 import { Consulta } from '@/components/consulta';
 import { Fila } from '@/components/fila';
+import { BarraAvance } from '@/components/graficas';
 import { PantallaFormulario } from '@/components/pantalla-formulario';
-import { Dato, Nota, Tarjeta } from '@/components/tarjeta';
+import { Dato, Nota, Tarjeta, Vacio } from '@/components/tarjeta';
 import { borrar, datos, useAccion, useMetas } from '@/lib/consultas';
 import { formatoPesos } from '@/lib/dinero';
 import { mensajeError } from '@/lib/errores';
@@ -48,7 +49,12 @@ export default function DetalleMeta() {
           const aportes = [...meta.aporte_meta].sort((a, b) => b.fecha.localeCompare(a.fecha));
           return (
             <>
-              <Tarjeta titulo={meta.nombre}>
+              <Tarjeta titulo={meta.nombre} icono="savings">
+                <BarraAvance proporcion={ahorrado / meta.objetivo} />
+                <Dato
+                  etiqueta="Avance"
+                  valor={`${Math.floor((ahorrado / meta.objetivo) * 100)} %`}
+                />
                 <Dato etiqueta="Objetivo" valor={formatoPesos(meta.objetivo)} />
                 <Dato etiqueta="Ahorrado" valor={formatoPesos(ahorrado)} tono="positivo" />
                 <Dato etiqueta="Falta" valor={formatoPesos(falta)} />
@@ -60,13 +66,14 @@ export default function DetalleMeta() {
               <CampoFecha control={control} nombre="fecha" etiqueta="Fecha" />
               <Boton
                 titulo="Aportar"
+                icono="add"
                 onPress={handleSubmit((valores) =>
                   aportar.mutate(valores, { onSuccess: () => reset() }),
                 )}
                 cargando={aportar.isPending}
               />
-              <Tarjeta titulo="Aportes">
-                {aportes.length === 0 && <Nota>Aún no hay aportes.</Nota>}
+              <Tarjeta titulo="Aportes" icono="history" orden={1}>
+                {aportes.length === 0 && <Vacio icono="savings">Aún no hay aportes.</Vacio>}
                 {aportes.map((aporte) => (
                   <Fila
                     key={aporte.id}
@@ -82,6 +89,8 @@ export default function DetalleMeta() {
               </Tarjeta>
               <BotonTexto
                 titulo="Borrar meta"
+                icono="delete-outline"
+                peligro
                 onPress={() =>
                   confirmar(
                     '¿Borrar la meta?',

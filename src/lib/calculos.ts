@@ -11,6 +11,18 @@ export function balance(movimientos: Pick<Movimiento, 'tipo' | 'monto'>[]) {
   return { ingresos, egresos, total: ingresos - egresos };
 }
 
+export function egresosPorCategoria(
+  movimientos: Pick<Movimiento, 'tipo' | 'categoria' | 'monto'>[],
+) {
+  const totales = new Map<string, number>();
+  for (const { tipo, categoria, monto } of movimientos) {
+    if (tipo === 'EGRESO') totales.set(categoria, (totales.get(categoria) ?? 0) + monto);
+  }
+  return [...totales]
+    .map(([nombre, valor]) => ({ nombre, valor }))
+    .sort((a, b) => b.valor - a.valor);
+}
+
 // Positivo: esa persona me debe. Negativo: yo le debo.
 export function saldosPorPersona(
   deudas: Pick<Deuda, 'acreedor_id' | 'deudor_id' | 'saldo'>[],
@@ -85,7 +97,8 @@ export function errorDeReparto(
   miembros: Pick<Miembro, 'porcentaje' | 'ingreso_reparto'>[],
 ) {
   if (tipo === 'PORCENTAJE') {
-    if (miembros.some((m) => m.porcentaje === null)) return 'Escribe el porcentaje de cada miembro.';
+    if (miembros.some((m) => m.porcentaje === null))
+      return 'Escribe el porcentaje de cada miembro.';
     // En centésimas, para no arrastrar errores de decimales
     const suma = miembros.reduce((total, m) => total + Math.round((m.porcentaje ?? 0) * 100), 0);
     if (suma !== 10_000) return 'Los porcentajes deben sumar 100.';

@@ -3,9 +3,10 @@ import { router } from 'expo-router';
 import { Boton } from '@/components/boton';
 import { confirmar } from '@/components/confirmar';
 import { Consulta } from '@/components/consulta';
+import { Encabezado, Indicador } from '@/components/encabezado';
 import { Fila } from '@/components/fila';
 import { Pantalla } from '@/components/pantalla';
-import { Nota, Tarjeta } from '@/components/tarjeta';
+import { Nota, Tarjeta, Vacio } from '@/components/tarjeta';
 import {
   borrar,
   LIMITE_GASTOS,
@@ -16,7 +17,7 @@ import {
   useUsuarioId,
 } from '@/lib/consultas';
 import { formatoPesos } from '@/lib/dinero';
-import { formatoFecha } from '@/lib/fechas';
+import { formatoFecha, hoy, nombreMes } from '@/lib/fechas';
 
 export default function Gastos() {
   const usuarioId = useUsuarioId();
@@ -30,14 +31,43 @@ export default function Gastos() {
   const perfilDe = (miembroId: string) =>
     datosHogar?.miembros.find((miembro) => miembro.id === miembroId)?.perfil_id;
 
+  const delMes = gastos.data?.filter(({ fecha }) => fecha.startsWith(hoy().slice(0, 7)));
+  const total = delMes?.reduce((suma, { monto }) => suma + monto, 0);
+  const miTotal = delMes
+    ?.flatMap((gasto) => gasto.parte_gasto)
+    .filter((parte) => perfilDe(parte.miembro_id) === usuarioId)
+    .reduce((suma, { monto }) => suma + monto, 0);
+
   return (
-    <Pantalla>
-      <Boton titulo="Registrar gasto" onPress={() => router.push('/nuevo-gasto')} />
-      <Tarjeta titulo="Gastos del hogar">
+    <Pantalla
+      encabezado={
+        <Encabezado
+          titulo="Gastos del hogar"
+          subtitulo={datosHogar?.hogar.nombre}
+          etiqueta={`Total: ${nombreMes(new Date())}`}
+          valor={total}
+        >
+          <Indicador
+            icono="person"
+            etiqueta="Tu parte"
+            valor={miTotal === undefined ? undefined : formatoPesos(miTotal)}
+          />
+          <Indicador
+            icono="receipt-long"
+            etiqueta="Gastos"
+            valor={delMes && String(delMes.length)}
+          />
+        </Encabezado>
+      }
+    >
+      <Boton titulo="Registrar gasto" icono="add" onPress={() => router.push('/nuevo-gasto')} />
+      <Tarjeta titulo="Historial" icono="receipt-long">
         <Consulta consulta={gastos}>
           {(lista) => (
             <>
-              {lista.length === 0 && <Nota>Aún no hay gastos compartidos.</Nota>}
+              {lista.length === 0 && (
+                <Vacio icono="shopping-cart">Aún no hay gastos compartidos.</Vacio>
+              )}
               {lista.map((gasto) => {
                 const pagador = perfilDe(gasto.pagado_por);
                 const miParte = gasto.parte_gasto.find(
@@ -51,6 +81,7 @@ export default function Gastos() {
                 return (
                   <Fila
                     key={gasto.id}
+                    persona={nombreDe(pagador)}
                     titulo={gasto.descripcion}
                     detalle={detalle}
                     valor={formatoPesos(gasto.monto)}

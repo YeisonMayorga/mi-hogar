@@ -1,19 +1,21 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import { Boton } from '@/components/boton';
 import { BotonTexto } from '@/components/boton-texto';
 import { confirmar } from '@/components/confirmar';
 import { Consulta } from '@/components/consulta';
+import { BotonRedondo, Encabezado, Indicador } from '@/components/encabezado';
 import { Fila } from '@/components/fila';
+import { BarrasHorizontales } from '@/components/graficas';
 import { Pantalla } from '@/components/pantalla';
-import { Dato, Nota, Tarjeta } from '@/components/tarjeta';
-import { balance } from '@/lib/calculos';
-import { colores } from '@/lib/colores';
+import { Tarjeta, Vacio } from '@/components/tarjeta';
+import { balance, egresosPorCategoria } from '@/lib/calculos';
 import { borrar, useAccion, useMovimientos } from '@/lib/consultas';
 import { formatoPesos } from '@/lib/dinero';
 import { formatoFecha, nombreMes } from '@/lib/fechas';
+import { iconoDeCategoria } from '@/lib/iconos';
 
 export default function Finanzas() {
   const [mes, setMes] = useState(() => {
@@ -24,42 +26,71 @@ export default function Finanzas() {
   const eliminar = useAccion((id: string) =>
     borrar('movimiento', id, 'Este movimiento ya no existe.'),
   );
+  const resumen = movimientos.data && balance(movimientos.data);
 
   const cambiarMes = (meses: number) =>
     setMes((previo) => new Date(previo.getFullYear(), previo.getMonth() + meses, 1));
 
   return (
-    <Pantalla>
-      <View style={styles.mes}>
-        <BotonTexto titulo="Anterior" onPress={() => cambiarMes(-1)} />
-        <Text accessibilityLiveRegion="polite" style={styles.nombreMes}>
-          {nombreMes(mes)}
-        </Text>
-        <BotonTexto titulo="Siguiente" onPress={() => cambiarMes(1)} />
-      </View>
-
-      <Boton titulo="Registrar movimiento" onPress={() => router.push('/nuevo-movimiento')} />
-      <BotonTexto titulo="Metas de ahorro" onPress={() => router.push('/metas')} />
+    <Pantalla
+      encabezado={
+        <Encabezado
+          titulo="Mis finanzas"
+          accion={
+            <View style={styles.meses}>
+              <BotonRedondo
+                icono="chevron-left"
+                etiqueta="Mes anterior"
+                onPress={() => cambiarMes(-1)}
+              />
+              <BotonRedondo
+                icono="chevron-right"
+                etiqueta="Mes siguiente"
+                onPress={() => cambiarMes(1)}
+              />
+            </View>
+          }
+          etiqueta={`Balance: ${nombreMes(mes)}`}
+          valor={resumen?.total}
+        >
+          <Indicador
+            icono="south-west"
+            etiqueta="Ingresos"
+            valor={resumen && formatoPesos(resumen.ingresos)}
+          />
+          <Indicador
+            icono="north-east"
+            etiqueta="Egresos"
+            valor={resumen && formatoPesos(resumen.egresos)}
+          />
+        </Encabezado>
+      }
+    >
+      <Boton
+        titulo="Registrar movimiento"
+        icono="add"
+        onPress={() => router.push('/nuevo-movimiento')}
+      />
+      <BotonTexto titulo="Metas de ahorro" icono="savings" onPress={() => router.push('/metas')} />
 
       <Consulta consulta={movimientos}>
         {(lista) => {
-          const { ingresos, egresos, total } = balance(lista);
+          const categorias = egresosPorCategoria(lista);
           return (
             <>
-              <Tarjeta titulo="Balance del mes">
-                <Dato etiqueta="Ingresos" valor={formatoPesos(ingresos)} />
-                <Dato etiqueta="Egresos" valor={formatoPesos(egresos)} />
-                <Dato
-                  etiqueta="Balance"
-                  valor={formatoPesos(total)}
-                  tono={total < 0 ? 'negativo' : 'positivo'}
-                />
-              </Tarjeta>
-              <Tarjeta titulo="Movimientos">
-                {lista.length === 0 && <Nota>No hay movimientos este mes.</Nota>}
+              {categorias.length > 0 && (
+                <Tarjeta titulo="En qué se fue tu dinero" icono="bar-chart">
+                  <BarrasHorizontales datos={categorias} />
+                </Tarjeta>
+              )}
+              <Tarjeta titulo="Movimientos" icono="swap-vert" orden={1}>
+                {lista.length === 0 && (
+                  <Vacio icono="account-balance-wallet">No hay movimientos este mes.</Vacio>
+                )}
                 {lista.map(({ id, tipo, categoria, monto, fecha }) => (
                   <Fila
                     key={id}
+                    icono={iconoDeCategoria(categoria)}
                     titulo={categoria}
                     detalle={formatoFecha(fecha)}
                     valor={formatoPesos(tipo === 'INGRESO' ? monto : -monto)}
@@ -84,16 +115,8 @@ export default function Finanzas() {
 }
 
 const styles = StyleSheet.create({
-  mes: {
+  meses: {
     flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-  },
-  nombreMes: {
-    flex: 1,
-    fontSize: 18,
-    fontWeight: '600',
-    textAlign: 'center',
-    color: colores.texto,
+    gap: 8,
   },
 });

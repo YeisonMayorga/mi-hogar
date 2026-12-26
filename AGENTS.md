@@ -62,7 +62,7 @@ App móvil Android de finanzas propias y compartidas del hogar, con control diar
 ## Estado actual
 - Hecho: proyecto en blanco, repo en GitHub, diagramas UML, base de datos, conexión a Supabase (`src/lib/supabase.ts`), EAS configurado para generar el APK (perfil `preview`), navegación con Expo Router, registro e inicio de sesión con Supabase (`src/lib/sesion.tsx`), PIN y huella (`src/lib/bloqueo.tsx`), y las pantallas de hogar, reparto, finanzas propias, metas, gastos compartidos, deudas, energía, recordatorios, balance general y simulador de créditos.
 - Pendiente, en este orden:
-  1. Probar en el celular las pantallas nuevas
+  1. Probar en el celular las pantallas nuevas y el rediseño visual
   2. Generar el APK con EAS (perfil `preview`), con las variables `EXPO_PUBLIC_` en ese entorno
   3. SMTP propio, confirmación de correo y recuperar contraseña
   4. Salir del hogar, expulsar miembros y cambiar el código (requiere migración)
@@ -77,7 +77,8 @@ App móvil Android de finanzas propias y compartidas del hogar, con control diar
 - Los recordatorios se notifican con notificaciones locales, a las 9:00 a. m. Se reprograman al abrir la app (`src/lib/avisos.ts`).
 - El balance general es personal: suma la tabla `activo` y las deudas por cobrar, y resta las deudas pendientes. Las metas de ahorro no se suman, para no contarlas dos veces.
 - El simulador (`src/lib/credito.ts`) no guarda datos: tarjetas con abono fijo a capital, los demás créditos con cuota fija.
-- `react-dom`, `react-native-worklets`, `react-native-reanimated` y `react-native-gesture-handler` no se usan en `src/`, pero están fijadas en `package.json`: sin eso, npm instala versiones incompatibles con el SDK y falla la instalación o el APK.
+- `react-dom`, `react-native-worklets` y `react-native-gesture-handler` no se usan en `src/`, y `react-native-reanimated` sí (animaciones), pero todas están fijadas en `package.json`: sin eso, npm instala versiones incompatibles con el SDK y falla la instalación o el APK.
+- Diseño: colores, fuentes (Manrope), radios y sombras salen de `src/lib/tema.ts`; no escribas colores sueltos ni `fontWeight`. Usa los componentes de `src/components/` (`Pantalla` con `Encabezado`, `Tarjeta`, `Fila`, `Boton`, `graficas.tsx`). Para tocar, `Presionable` (animación y vibración). El contenido tiene un ancho máximo de 720 y las animaciones respetan el ajuste de reducir movimiento del celular.
 - Las consultas y mutaciones pasan por `src/lib/consultas.ts`; los cálculos puros van en `src/lib/calculos.ts`.
 
 ## Base de datos
