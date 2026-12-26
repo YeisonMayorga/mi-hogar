@@ -1,0 +1,42 @@
+# Publica un APK ya generado por EAS para que la app lo ofrezca como actualización.
+# Se activa al subir una etiqueta anotada, por ejemplo v1.2.0, con este mensaje:
+#
+#   Novedades, tal como las verán en la app
+#
+#   apk: https://expo.dev/artifacts/eas/....apk
+name: Publicar APK
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    env:
+      ETIQUETA: ${{ github.ref_name }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Leer la etiqueta
+        run: |
+          git fetch --force origin "refs/tags/$ETIQUETA:refs/tags/$ETIQUETA"
+          git tag -l --format='%(contents)' "$ETIQUETA" > mensaje.txt
+          sed -n 's/^apk: *//p' mensaje.txt | tail -1 | tr -d '\r\n' > url.txt
+          sed '/^apk:/d' mensaje.txt > novedades.txt
+          grep -qE '^https://expo\.dev/artifacts/' url.txt || { echo 'Falta la línea "apk: https://expo.dev/artifacts/..."'; exit 1; }
+      - name: Descargar el APK
+        run: curl -fL --retry 3 -o mi-hogar.apk "$(cat url.txt)"
+      - name: Comprobar que es la app y la versión correctas
+        run: |
+          # Si no coincidieran, la app ofrecería la misma actualización una y otra vez
+          aapt=$(ls "$ANDROID_HOME"/build-tools/*/aapt | sort -V | tail -1)
+          "$aapt" dump badging mi-hogar.apk > datos.txt
+          head -1 datos.txt
+          head -1 datos.txt | grep -qF "name='com.yeisonmayorga.mihogar'"
+          head -1 datos.txt | grep -qF "versionName='${ETIQUETA#v}'"
+      - name: Publicar
+        run: gh release create "$ETIQUETA" mi-hogar.apk --title "Mi Hogar ${ETIQUETA#v}" --notes-file novedades.txt --latest

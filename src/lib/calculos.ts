@@ -12,6 +12,17 @@ import type {
   TipoReparto,
 } from './tipos';
 
+// Compara versiones como "1.10.0" y "1.9.2" número por número
+export function esMasNueva(version: string, actual: string) {
+  const numeros = (texto: string) => texto.split('.').map((parte) => Number(parte) || 0);
+  const [nueva, vieja] = [numeros(version), numeros(actual)];
+  for (let i = 0; i < Math.max(nueva.length, vieja.length); i++) {
+    const diferencia = (nueva[i] ?? 0) - (vieja[i] ?? 0);
+    if (diferencia !== 0) return diferencia > 0;
+  }
+  return false;
+}
+
 // Semanas de lunes a domingo; los espacios vacíos son días de otro mes
 export function semanasDelMes(mes: Date): (string | null)[][] {
   const dias = new Date(mes.getFullYear(), mes.getMonth() + 1, 0).getDate();

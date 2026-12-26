@@ -6,6 +6,8 @@ import { StyleSheet } from 'react-native';
 import { Boton } from '@/components/boton';
 import { CampoTexto } from '@/components/campo-texto';
 import { PantallaFormulario } from '@/components/pantalla-formulario';
+import { Nota } from '@/components/tarjeta';
+import { mensajeError } from '@/lib/errores';
 import { mensajeErrorAuth } from '@/lib/errores-auth';
 import { conIngreso } from '@/lib/sesion';
 import { supabase } from '@/lib/supabase';
@@ -15,16 +17,28 @@ import { esquemaRegistro, type DatosRegistro } from '@/lib/validacion';
 export default function Registro() {
   const { control, handleSubmit, setError, formState } = useForm<DatosRegistro>({
     resolver: zodResolver(esquemaRegistro),
-    defaultValues: { nombre: '', correo: '', contrasena: '', confirmacion: '' },
+    defaultValues: { codigo: '', nombre: '', correo: '', contrasena: '', confirmacion: '' },
   });
 
-  const registrar = handleSubmit(async ({ nombre, correo, contrasena }) => {
+  const registrar = handleSubmit(async ({ codigo, nombre, correo, contrasena }) => {
+    // La base de datos también lo exige, pero desde aquí se puede explicar qué falló
+    const acceso = await supabase.rpc('codigo_acceso_valido', { p_codigo: codigo });
+    // PGRST202: la base de datos todavía no exige el código
+    const sinExigir = acceso.error?.code === 'PGRST202';
+    if (acceso.error && !sinExigir) {
+      setError('root', { message: mensajeError(acceso.error) });
+      return;
+    }
+    if (!acceso.data && !sinExigir) {
+      setError('codigo', { message: 'Ese código no es válido' });
+      return;
+    }
     const { data, error } = await conIngreso(() =>
       supabase.auth.signUp({
         email: correo,
         password: contrasena,
         // Un trigger en la base de datos crea el perfil con este nombre
-        options: { data: { nombre } },
+        options: { data: { nombre, codigo_acceso: codigo } },
       }),
     );
     if (error) {
@@ -43,6 +57,16 @@ export default function Registro() {
       subtitulo="Empieza a organizar tu hogar"
       error={formState.errors.root?.message}
     >
+      <CampoTexto
+        control={control}
+        nombre="codigo"
+        etiqueta="Código de acceso"
+        autoCapitalize="characters"
+        autoCorrect={false}
+        autoComplete="off"
+        maxLength={40}
+      />
+      <Nota>Pídeselo a quien te invitó. También sirve el código de invitación de su hogar.</Nota>
       <CampoTexto
         control={control}
         nombre="nombre"

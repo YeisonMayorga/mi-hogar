@@ -9,6 +9,7 @@ export const esquemaInicio = z.object({
 
 export const esquemaRegistro = z
   .object({
+    codigo: z.string().trim().min(6, 'Escribe el código de acceso'),
     nombre: z.string().trim().min(1, 'Escribe tu nombre').max(80, 'Usa máximo 80 caracteres'),
     correo,
     contrasena: z

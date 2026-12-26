@@ -48,13 +48,13 @@ export default function Miembros() {
                     {hogar.codigo_invitacion}
                   </Text>
                 </View>
-                <Nota>Quien tenga este código puede unirse. Compártelo solo con tu hogar.</Nota>
+                <Nota>Quien tenga este código puede crear una cuenta y unirse. Compártelo solo con tu hogar.</Nota>
                 <Boton
                   titulo="Compartir código"
                   icono="share"
                   onPress={() => {
                     Share.share({
-                      message: `Únete a "${hogar.nombre}" en la app Mi Hogar con este código: ${hogar.codigo_invitacion}`,
+                      message: `Únete a "${hogar.nombre}" en la app Mi Hogar con este código: ${hogar.codigo_invitacion}. Sirve para crear tu cuenta y para unirte.`,
                     }).catch(() => {});
                   }}
                 />

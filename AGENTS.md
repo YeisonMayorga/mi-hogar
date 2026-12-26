@@ -70,6 +70,7 @@ App móvil Android de finanzas propias y compartidas del hogar, con control diar
 ## Decisiones
 - Ingreso con correo y contraseña; Google queda para después. El nombre se envía en los metadatos del registro (`nombre`) y un trigger crea el `perfil`.
 - "Confirm email" está desactivado en Supabase hasta configurar un SMTP propio; recuperar la contraseña también queda para entonces.
+- Para crear una cuenta hace falta un código: el maestro (`private.codigo_acceso`, solo visible en Supabase) o el de invitación de un hogar. Lo exige un trigger en `auth.users` (migración `codigo_de_acceso`; mientras no se suba, la app acepta cualquiera), así que también aplica a la app Mi Casa, que comparte las cuentas. No escribas el código maestro en el repositorio.
 - PIN opcional de 4 a 6 dígitos, solo en el celular (SecureStore), con huella como alternativa. Tras 5 intentos fallidos se cierra la sesión y se borra el PIN. Se pide al abrir la app y al volver después de más de 15 minutos en segundo plano.
 - Pestañas: Inicio, Finanzas, Hogar y Deudas. Todo lo compartido (movimientos, cuentas, compras pendientes, gastos fijos, energía, miembros) se abre desde Hogar.
 - La interfaz maneja un hogar; las tablas admiten varios.
@@ -88,6 +89,13 @@ App móvil Android de finanzas propias y compartidas del hogar, con control diar
 - Diseño: colores, fuentes (Manrope), radios y sombras salen de `src/lib/tema.ts`; no escribas colores sueltos ni `fontWeight`. Usa los componentes de `src/components/` (`Pantalla` con `Encabezado`, `Tarjeta`, `Fila`, `Boton`, `graficas.tsx`). Para preguntar o avisar, `confirmar` y `avisar` (`src/components/confirmar.ts`), nunca `Alert`; para otras ventanas, `Ventana`. Para tocar, `Presionable` (animación y vibración). El contenido tiene un ancho máximo de 720 y las animaciones respetan el ajuste de reducir movimiento del celular.
 - Energía: un solo subcontador, el del hogar. Se toma la lectura cada día y en cada corte (`corte_energia`) se escribe el valor del kWh de ese mes, que no cambia los cortes anteriores. `contador.valor_kwh` solo estima el costo hasta el primer corte; no uses `costo_estimado` de `lectura_consumo`.
 - Las consultas y mutaciones pasan por `src/lib/consultas.ts`; los cálculos puros van en `src/lib/calculos.ts`.
+
+## Publicar una actualización
+Los celulares se actualizan desde la app (`src/lib/actualizaciones.ts`). Publica solo cuando te lo pida.
+- **Sin cambios nativos** (pantallas, textos, cálculos): no cambies `version`. Escribe las novedades en `extra.novedades` de `app.json` y corre `npx eas-cli@latest update --channel preview --environment preview --message "..."`.
+- **Con cambios nativos** (librerías nativas, plugins, permisos, ícono, sonidos de avisos, SDK): sube `version`, porque es el `runtimeVersion` y evita que un cambio llegue a un APK que no lo soporta. Genera el APK con el perfil `preview`, pruébalo, y sube una etiqueta anotada `v<version>` con las novedades y la línea `apk: <enlace de EAS>`. `.github/workflows/publicar-apk.yml` lo publica.
+- Si una versión necesita una migración, súbela antes, y que la versión anterior de la app siga funcionando con ella.
+- Enlace fijo para instalar: https://github.com/YeisonMayorga/mi-hogar/releases/latest/download/mi-hogar.apk
 
 ## Base de datos
 - Diagramas en `docs/`, esquema en `supabase/migrations/`.
