@@ -7,6 +7,7 @@ import type {
   Lectura,
   Miembro,
   Movimiento,
+  MovimientoHogar,
   TipoReparto,
 } from './tipos';
 
@@ -18,6 +19,17 @@ export function balance(movimientos: Pick<Movimiento, 'tipo' | 'monto'>[]) {
     else egresos += monto;
   }
   return { ingresos, egresos, total: ingresos - egresos };
+}
+
+// Lo que aún debo de un gasto del hogar no cuenta como egreso hasta que lo pague
+export function egresosDelHogar(gastos: Pick<MovimientoHogar, 'mi_parte' | 'pendiente'>[]) {
+  return gastos
+    .map(({ mi_parte, pendiente }) => ({
+      tipo: 'EGRESO' as const,
+      categoria: 'Hogar',
+      monto: mi_parte - pendiente,
+    }))
+    .filter(({ monto }) => monto > 0);
 }
 
 export function egresosPorCategoria(

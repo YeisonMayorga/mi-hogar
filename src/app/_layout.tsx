@@ -90,7 +90,11 @@ function Navegador() {
     >
       <Stack.Protected guard={conHogar} redirectTo={destino}>
         <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-        <Stack.Screen name="hogar" options={{ title: 'Mi hogar' }} />
+        <Stack.Screen name="miembros" options={{ title: 'Miembros e invitación' }} />
+        <Stack.Screen name="gastos" options={{ title: 'Movimientos del hogar' }} />
+        <Stack.Screen name="compras" options={{ title: 'Compras pendientes' }} />
+        <Stack.Screen name="energia" options={{ headerShown: false }} />
+        <Stack.Screen name="nombre-hogar" options={{ title: 'Nombre del hogar' }} />
         <Stack.Screen name="reparto" options={{ title: 'Reparto de gastos' }} />
         <Stack.Screen name="nuevo-movimiento" options={{ title: 'Nuevo movimiento' }} />
         <Stack.Screen name="metas" options={{ title: 'Metas de ahorro' }} />
@@ -114,6 +118,7 @@ function Navegador() {
       </Stack.Protected>
       <Stack.Protected guard={abierta} redirectTo={destino}>
         <Stack.Screen name="ajustes" options={{ title: 'Ajustes' }} />
+        <Stack.Screen name="perfil" options={{ title: 'Mi perfil' }} />
         <Stack.Screen name="pin" options={{ headerShown: false }} />
       </Stack.Protected>
       <Stack.Protected guard={!!sesion && bloqueo.bloqueada} redirectTo={destino}>

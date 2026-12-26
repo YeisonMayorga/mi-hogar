@@ -70,11 +70,13 @@ App móvil Android de finanzas propias y compartidas del hogar, con control diar
 ## Decisiones
 - Ingreso con correo y contraseña; Google queda para después. El nombre se envía en los metadatos del registro (`nombre`) y un trigger crea el `perfil`.
 - "Confirm email" está desactivado en Supabase hasta configurar un SMTP propio; recuperar la contraseña también queda para entonces.
-- PIN opcional de 4 a 6 dígitos, solo en el celular (SecureStore), con huella como alternativa. Tras 5 intentos fallidos se cierra la sesión y se borra el PIN. Se pide al abrir la app y al volver después de más de 1 minuto en segundo plano.
+- PIN opcional de 4 a 6 dígitos, solo en el celular (SecureStore), con huella como alternativa. Tras 5 intentos fallidos se cierra la sesión y se borra el PIN. Se pide al abrir la app y al volver después de más de 15 minutos en segundo plano.
+- Pestañas: Inicio, Finanzas, Hogar y Deudas. Todo lo compartido (movimientos, cuentas, compras pendientes, energía, miembros) se abre desde Hogar.
 - La interfaz maneja un hogar; las tablas admiten varios.
 - Solo el administrador configura el reparto: igual, porcentaje o proporcional al ingreso.
 - Dinero en pesos colombianos enteros (`bigint`).
 - Los recordatorios se notifican con notificaciones locales, a las 9:00 a. m. Se reprograman al abrir la app (`src/lib/avisos.ts`). Si el hogar tiene contador, todos los días a las 7:00 p. m. de Colombia se avisa que falta la lectura.
+- Los gastos del hogar entran solos en las finanzas de cada miembro por la vista `movimiento_hogar`; no copies filas a `movimiento`. Quien pagó registra solo su parte; quien debe, su parte a medida que la abona, con la fecha del gasto. Lo pendiente se muestra, pero no suma. Los gastos anteriores a la vista no entran (`gasto_hogar.en_finanzas`).
 - El balance general es personal: suma la tabla `activo` y las deudas por cobrar, y resta las deudas pendientes. Las metas de ahorro no se suman, para no contarlas dos veces.
 - El simulador (`src/lib/credito.ts`) no guarda datos: tarjetas con abono fijo a capital, los demás créditos con cuota fija.
 - `react-dom`, `react-native-worklets` y `react-native-gesture-handler` no se usan en `src/`, y `react-native-reanimated` sí (animaciones), pero todas están fijadas en `package.json`: sin eso, npm instala versiones incompatibles con el SDK y falla la instalación o el APK.

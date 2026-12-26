@@ -25,6 +25,7 @@ import {
 import { formatoDecimal, formatoPesos } from '@/lib/dinero';
 import { formatoFecha, hoy } from '@/lib/fechas';
 import type { Contador, Corte, Lectura } from '@/lib/tipos';
+import { useVolver } from '@/lib/volver';
 
 const COLUMNAS_VISIBLES = 14;
 const LECTURAS_VISIBLES = 31;
@@ -50,6 +51,7 @@ function consumoDiario(historial: Lectura[]) {
 }
 
 export default function Energia() {
+  const volver = useVolver();
   const { data: datosHogar } = useHogar();
   const contadores = useContadores(datosHogar?.hogar.id);
   const [elegido, setElegido] = useState('');
@@ -66,9 +68,11 @@ export default function Energia() {
 
   return (
     <Pantalla
+      sinPestanas
       encabezado={
         <Encabezado
           titulo="Energía"
+          onVolver={volver}
           subtitulo={contador?.nombre}
           etiqueta={
             ultimo

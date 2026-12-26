@@ -5,6 +5,7 @@ const ICONO_CATEGORIA: Record<string, NombreIcono> = {
   Salario: 'payments',
   Negocio: 'storefront',
   Regalo: 'card-giftcard',
+  Hogar: 'groups',
   Mercado: 'shopping-cart',
   Transporte: 'directions-bus',
   Arriendo: 'home',

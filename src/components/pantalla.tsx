@@ -1,4 +1,6 @@
 import { useQueryClient } from '@tanstack/react-query';
+import { useIsFocused } from 'expo-router';
+import { StatusBar } from 'expo-status-bar';
 import { useState, type ReactNode } from 'react';
 import { RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -9,12 +11,15 @@ import { ANCHO_MAXIMO, colores } from '@/lib/tema';
 type Props = {
   // Va de borde a borde, detrás de la primera tarjeta
   encabezado?: ReactNode;
+  // Con encabezado, pero fuera de las pestañas
+  sinPestanas?: boolean;
   children: ReactNode;
 };
 
-export function Pantalla({ encabezado, children }: Props) {
+export function Pantalla({ encabezado, sinPestanas = false, children }: Props) {
   const cliente = useQueryClient();
   const insets = useSafeAreaInsets();
+  const alFrente = useIsFocused();
   const [refrescando, setRefrescando] = useState(false);
 
   async function refrescar() {
@@ -23,12 +28,16 @@ export function Pantalla({ encabezado, children }: Props) {
     setRefrescando(false);
   }
 
+  // Las pestañas ya dejan el espacio inferior y ponen clara la barra de estado
+  const conPestanas = !!encabezado && !sinPestanas;
+
   return (
     <View style={styles.fondo}>
+      {sinPestanas && alFrente && <StatusBar style="light" />}
       {/* La hora y la batería siempre quedan sobre el fondo oscuro, aunque se desplace */}
       {encabezado && <View style={[styles.barra, { height: insets.top }]} />}
       <ScrollView
-        contentContainerStyle={{ paddingBottom: (encabezado ? 0 : insets.bottom) + 28 }}
+        contentContainerStyle={{ paddingBottom: (conPestanas ? 0 : insets.bottom) + 28 }}
         refreshControl={
           <RefreshControl
             refreshing={refrescando}

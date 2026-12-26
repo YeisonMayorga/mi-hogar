@@ -14,6 +14,8 @@ export const SOLAPE = 28;
 type Props = {
   titulo: string;
   subtitulo?: string;
+  // Para pantallas sin barra de título propia
+  onVolver?: () => void;
   accion?: ReactNode;
   etiqueta: string;
   valor: number | undefined;
@@ -24,6 +26,7 @@ type Props = {
 export function Encabezado({
   titulo,
   subtitulo,
+  onVolver,
   accion,
   etiqueta,
   valor,
@@ -40,6 +43,7 @@ export function Encabezado({
       <Adorno />
       <Animated.View entering={FadeInDown.duration(450)} style={styles.centro}>
         <View style={styles.superior}>
+          {onVolver && <BotonRedondo icono="arrow-back" etiqueta="Volver" onPress={onVolver} />}
           <View style={styles.titulos}>
             <Text accessibilityRole="header" style={styles.titulo}>
               {titulo}

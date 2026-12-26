@@ -1,4 +1,5 @@
 import { zodResolver } from '@hookform/resolvers/zod';
+import { useLocalSearchParams } from 'expo-router';
 import { useForm } from 'react-hook-form';
 
 import { Boton } from '@/components/boton';
@@ -33,11 +34,13 @@ type Valores = { descripcion: string; monto: string; pagadoPor: string; fecha: s
 function FormularioGasto({ hogar, miembros }: DatosHogar) {
   const volver = useVolver();
   const usuarioId = useUsuarioId();
+  // Llega escrita desde la lista de compras
+  const { descripcion = '' } = useLocalSearchParams<{ descripcion?: string }>();
   const { nombreDe } = usePerfiles();
   const { control, handleSubmit } = useForm<Valores>({
     resolver: zodResolver(esquemaGasto),
     defaultValues: {
-      descripcion: '',
+      descripcion,
       monto: '',
       pagadoPor: miembros.find((m) => m.perfil_id === usuarioId)?.id ?? '',
       fecha: hoy(),
@@ -66,7 +69,7 @@ function FormularioGasto({ hogar, miembros }: DatosHogar) {
         opciones={miembros.map((m) => ({ valor: m.id, texto: nombreDe(m.perfil_id) }))}
       />
       <CampoFecha control={control} nombre="fecha" etiqueta="Fecha" />
-      <Nota>Reparto: {NOMBRE_REPARTO[hogar.tipo_reparto].toLowerCase()}.</Nota>
+      <Nota>Reparto: {NOMBRE_REPARTO[hogar.tipo_reparto].toLowerCase()}. La parte de cada uno aparece en sus finanzas.</Nota>
       <Boton
         titulo="Guardar"
         icono="check"

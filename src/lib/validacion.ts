@@ -56,6 +56,8 @@ const decimal = (mensaje: string) =>
 
 const fecha = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Elige una fecha');
 
+export const esquemaNombre = z.object({ nombre: texto('Escribe un nombre') });
+
 export const esquemaCrearHogar = z.object({ nombre: texto('Escribe el nombre del hogar') });
 
 export const esquemaUnirse = z.object({
@@ -83,6 +85,8 @@ export const esquemaGasto = z.object({
   pagadoPor: z.string().min(1, 'Elige quién pagó'),
   fecha,
 });
+
+export const esquemaCompra = z.object({ descripcion: texto('Escribe qué hay que comprar') });
 
 export const esquemaDeuda = z
   .object({

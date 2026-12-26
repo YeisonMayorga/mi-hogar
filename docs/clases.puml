@@ -62,6 +62,10 @@ class ParteGasto {
   id : uuid
   monto : bigint
 }
+class CompraPendiente {
+  id : uuid
+  descripcion : string
+}
 class Deuda {
   id : uuid
   concepto : string
@@ -118,6 +122,9 @@ Hogar "1" *-- "0..*" GastoHogar
 Miembro "1" -- "0..*" GastoHogar : paga
 GastoHogar "1" *-- "1..*" ParteGasto
 Miembro "1" -- "0..*" ParteGasto : le corresponde
+
+Hogar "1" *-- "0..*" CompraPendiente
+Perfil "0..1" -- "0..*" CompraPendiente : compró
 
 Perfil "0..1" -- "0..*" Deuda : acreedor
 Perfil "0..1" -- "0..*" Deuda : deudor

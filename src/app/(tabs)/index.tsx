@@ -7,11 +7,11 @@ import { BotonRedondo, Encabezado, Indicador } from '@/components/encabezado';
 import { Fila } from '@/components/fila';
 import { Pantalla } from '@/components/pantalla';
 import { Tarjeta, Vacio } from '@/components/tarjeta';
-import { balance, saldosPorPersona } from '@/lib/calculos';
+import { balance, egresosDelHogar } from '@/lib/calculos';
 import {
-  useDeudas,
   useHogar,
   useMovimientos,
+  useMovimientosHogar,
   usePerfiles,
   useRecordatorios,
   useUsuarioId,
@@ -34,7 +34,7 @@ const ACCIONES = [
   },
   { titulo: 'Balance general', icono: 'pie-chart', onPress: () => router.push('/balance') },
   { titulo: 'Simulador de créditos', icono: 'calculate', onPress: () => router.push('/simulador') },
-  { titulo: 'Mi hogar e invitar', icono: 'group-add', onPress: () => router.push('/hogar') },
+  { titulo: 'Miembros e invitar', icono: 'group-add', onPress: () => router.push('/miembros') },
   { titulo: 'Ajustes y PIN', icono: 'lock', onPress: () => router.push('/ajustes') },
 ] as const;
 
@@ -43,15 +43,20 @@ export default function Inicio() {
   const hogar = useHogar();
   const ahora = new Date();
   const movimientos = useMovimientos(ahora);
-  const deudas = useDeudas();
+  const delHogar = useMovimientosHogar(ahora);
   const recordatorios = useRecordatorios();
-  const { data: perfiles, nombreDe } = usePerfiles();
+  const { data: perfiles } = usePerfiles();
 
   const nombre = perfiles
     ?.find(({ id }) => id === usuarioId)
     ?.nombre.trim()
     .split(/\s+/)[0];
-  const resumen = movimientos.data && balance(movimientos.data);
+  const resumen =
+    movimientos.data &&
+    delHogar.data &&
+    balance([...movimientos.data, ...egresosDelHogar(delHogar.data)]);
+  const conError =
+    (movimientos.error && !movimientos.data) || (delHogar.error && !delHogar.data);
 
   return (
     <Pantalla
@@ -84,31 +89,17 @@ export default function Inicio() {
     >
       <Acciones acciones={ACCIONES} />
 
-      {movimientos.error && !resumen && (
+      {conError && (
         <Tarjeta titulo="Mis finanzas">
-          <Consulta consulta={movimientos}>{() => null}</Consulta>
+          {movimientos.error && !movimientos.data ? (
+            <Consulta consulta={movimientos}>{() => null}</Consulta>
+          ) : (
+            <Consulta consulta={delHogar}>{() => null}</Consulta>
+          )}
         </Tarjeta>
       )}
 
-      <Tarjeta titulo="Cuentas con mi hogar" icono="groups" orden={1}>
-        <Consulta consulta={deudas}>
-          {(lista) => {
-            const saldos = saldosPorPersona(lista, usuarioId);
-            if (saldos.length === 0) return <Vacio icono="verified">Estás a paz y salvo.</Vacio>;
-            return saldos.map(({ id, saldo }) => (
-              <Fila
-                key={id}
-                persona={nombreDe(id)}
-                titulo={saldo > 0 ? `${nombreDe(id)} te debe` : `Le debes a ${nombreDe(id)}`}
-                valor={formatoPesos(Math.abs(saldo))}
-                tono={saldo > 0 ? 'positivo' : 'negativo'}
-              />
-            ));
-          }}
-        </Consulta>
-      </Tarjeta>
-
-      <Tarjeta titulo="Próximos pagos" icono="event" orden={2}>
+      <Tarjeta titulo="Próximos pagos" icono="event" orden={1}>
         <Consulta consulta={recordatorios}>
           {(lista) => {
             const proximos = lista

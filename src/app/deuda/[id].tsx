@@ -9,9 +9,17 @@ import { BarraAvance } from '@/components/graficas';
 import { Pantalla } from '@/components/pantalla';
 import { Dato, Nota, Tarjeta, Vacio } from '@/components/tarjeta';
 import { cuotasPagadas } from '@/lib/calculos';
-import { borrar, useAccion, useDeuda, usePerfiles, useUsuarioId } from '@/lib/consultas';
+import {
+  borrar,
+  datos,
+  useAccion,
+  useDeuda,
+  usePerfiles,
+  useUsuarioId,
+} from '@/lib/consultas';
 import { formatoPesos } from '@/lib/dinero';
 import { formatoFecha, hoy } from '@/lib/fechas';
+import { supabase } from '@/lib/supabase';
 import { useVolver } from '@/lib/volver';
 
 export default function DetalleDeuda() {
@@ -22,6 +30,9 @@ export default function DetalleDeuda() {
   const { nombreDe } = usePerfiles();
   const borrarAbono = useAccion((abonoId: string) =>
     borrar('abono', abonoId, 'Solo puede borrarlo quien lo registró.'),
+  );
+  const pagarTodo = useAccion((saldo: number) =>
+    datos(supabase.from('abono').insert({ deuda_id: id, monto: saldo, fecha: hoy() })),
   );
   const borrarDeuda = useAccion(() =>
     borrar('deuda', id, 'No se puede borrar: ya tiene abonos o la registró otra persona.'),
@@ -52,11 +63,26 @@ export default function DetalleDeuda() {
               </Tarjeta>
 
               {deuda.saldo > 0 && (
-                <Boton
-                  titulo="Registrar abono"
-                  icono="add"
-                  onPress={() => router.push({ pathname: '/abonar/[id]', params: { id } })}
-                />
+                <>
+                  <Boton
+                    titulo="Marcar como pagada"
+                    icono="check"
+                    cargando={pagarTodo.isPending}
+                    onPress={() =>
+                      confirmar(
+                        '¿Marcar como pagada?',
+                        `Se registra un abono de ${formatoPesos(deuda.saldo)} con fecha de hoy.`,
+                        'Marcar',
+                        () => pagarTodo.mutateAsync(deuda.saldo),
+                      )
+                    }
+                  />
+                  <BotonTexto
+                    titulo="Registrar un abono parcial"
+                    icono="add"
+                    onPress={() => router.push({ pathname: '/abonar/[id]', params: { id } })}
+                  />
+                </>
               )}
 
               {cuotas.length > 0 && (

@@ -11,7 +11,7 @@ import { useHogar, usePerfiles, useUsuarioId } from '@/lib/consultas';
 import { NOMBRE_REPARTO } from '@/lib/listas';
 import { colores, fuentes, radios } from '@/lib/tema';
 
-export default function PantallaHogar() {
+export default function Miembros() {
   const usuarioId = useUsuarioId();
   const consulta = useHogar();
   const { nombreDe } = usePerfiles();
@@ -34,6 +34,12 @@ export default function PantallaHogar() {
                     detalle={miembro.rol === 'ADMIN' ? 'Administrador' : 'Miembro'}
                   />
                 ))}
+                {soyAdmin && (
+                  <BotonTexto
+                    titulo="Cambiar nombre del hogar"
+                    onPress={() => router.push('/nombre-hogar')}
+                  />
+                )}
               </Tarjeta>
               <Tarjeta titulo="Invitar" icono="group-add" orden={1}>
                 <View style={styles.codigo}>

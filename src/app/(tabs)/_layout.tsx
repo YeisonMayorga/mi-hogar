@@ -50,12 +50,8 @@ export default function TabsLayout() {
           name="finanzas"
           options={{ title: 'Finanzas', tabBarIcon: icono('account-balance-wallet') }}
         />
-        <Tabs.Screen
-          name="gastos"
-          options={{ title: 'Gastos', tabBarIcon: icono('receipt-long') }}
-        />
+        <Tabs.Screen name="hogar" options={{ title: 'Hogar', tabBarIcon: icono('groups') }} />
         <Tabs.Screen name="deudas" options={{ title: 'Deudas', tabBarIcon: icono('handshake') }} />
-        <Tabs.Screen name="energia" options={{ title: 'Energía', tabBarIcon: icono('bolt') }} />
       </Tabs>
     </>
   );

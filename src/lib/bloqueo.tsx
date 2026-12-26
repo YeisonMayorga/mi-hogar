@@ -13,7 +13,7 @@ import {
 } from '@/lib/pin';
 import { cerrarSesion, useSesion } from '@/lib/sesion';
 
-const ESPERA_MS = 60_000;
+const ESPERA_MS = 15 * 60_000;
 
 type Estado = { listo: boolean; tienePin: boolean; bloqueada: boolean };
 

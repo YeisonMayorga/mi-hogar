@@ -10,12 +10,13 @@ import { BotonRedondo, Encabezado, Indicador } from '@/components/encabezado';
 import { Fila } from '@/components/fila';
 import { BarrasHorizontales } from '@/components/graficas';
 import { Pantalla } from '@/components/pantalla';
-import { Tarjeta, Vacio } from '@/components/tarjeta';
-import { balance, egresosPorCategoria } from '@/lib/calculos';
-import { borrar, useAccion, useMovimientos } from '@/lib/consultas';
+import { Nota, Tarjeta, Vacio } from '@/components/tarjeta';
+import { balance, egresosDelHogar, egresosPorCategoria } from '@/lib/calculos';
+import { borrar, useAccion, useMovimientos, useMovimientosHogar } from '@/lib/consultas';
 import { formatoPesos } from '@/lib/dinero';
 import { formatoFecha, nombreMes } from '@/lib/fechas';
 import { iconoDeCategoria } from '@/lib/iconos';
+import type { Movimiento, MovimientoHogar } from '@/lib/tipos';
 
 export default function Finanzas() {
   const [mes, setMes] = useState(() => {
@@ -23,10 +24,11 @@ export default function Finanzas() {
     return new Date(ahora.getFullYear(), ahora.getMonth(), 1);
   });
   const movimientos = useMovimientos(mes);
-  const eliminar = useAccion((id: string) =>
-    borrar('movimiento', id, 'Este movimiento ya no existe.'),
-  );
-  const resumen = movimientos.data && balance(movimientos.data);
+  const delHogar = useMovimientosHogar(mes);
+  const resumen =
+    movimientos.data &&
+    delHogar.data &&
+    balance([...movimientos.data, ...egresosDelHogar(delHogar.data)]);
 
   const cambiarMes = (meses: number) =>
     setMes((previo) => new Date(previo.getFullYear(), previo.getMonth() + meses, 1));
@@ -74,43 +76,93 @@ export default function Finanzas() {
       <BotonTexto titulo="Metas de ahorro" icono="savings" onPress={() => router.push('/metas')} />
 
       <Consulta consulta={movimientos}>
-        {(lista) => {
-          const categorias = egresosPorCategoria(lista);
-          return (
-            <>
-              {categorias.length > 0 && (
-                <Tarjeta titulo="En qué se fue tu dinero" icono="bar-chart">
-                  <BarrasHorizontales datos={categorias} />
-                </Tarjeta>
-              )}
-              <Tarjeta titulo="Movimientos" icono="swap-vert" orden={1}>
-                {lista.length === 0 && (
-                  <Vacio icono="account-balance-wallet">No hay movimientos este mes.</Vacio>
-                )}
-                {lista.map(({ id, tipo, categoria, monto, fecha }) => (
-                  <Fila
-                    key={id}
-                    icono={iconoDeCategoria(categoria)}
-                    titulo={categoria}
-                    detalle={formatoFecha(fecha)}
-                    valor={formatoPesos(tipo === 'INGRESO' ? monto : -monto)}
-                    tono={tipo === 'INGRESO' ? 'positivo' : 'negativo'}
-                    onBorrar={() =>
-                      confirmar(
-                        '¿Borrar el movimiento?',
-                        `${categoria}: ${formatoPesos(monto)}`,
-                        'Borrar',
-                        () => eliminar.mutateAsync(id),
-                      )
-                    }
-                  />
-                ))}
-              </Tarjeta>
-            </>
-          );
-        }}
+        {(propios) => (
+          <Consulta consulta={delHogar}>
+            {(hogar) => <Detalle propios={propios} hogar={hogar} />}
+          </Consulta>
+        )}
       </Consulta>
     </Pantalla>
+  );
+}
+
+function Detalle({ propios, hogar }: { propios: Movimiento[]; hogar: MovimientoHogar[] }) {
+  const eliminar = useAccion((id: string) =>
+    borrar('movimiento', id, 'Este movimiento ya no existe.'),
+  );
+  const categorias = egresosPorCategoria([...propios, ...egresosDelHogar(hogar)]);
+  const filas = [
+    ...hogar.map((gasto) => ({ fecha: gasto.fecha, fila: filaDelHogar(gasto) })),
+    ...propios.map((movimiento) => ({ fecha: movimiento.fecha, fila: filaPropia(movimiento) })),
+  ].sort((a, b) => b.fecha.localeCompare(a.fecha));
+
+  function filaPropia({ id, tipo, categoria, monto, fecha }: Movimiento) {
+    return (
+      <Fila
+        key={id}
+        icono={iconoDeCategoria(categoria)}
+        titulo={categoria}
+        detalle={formatoFecha(fecha)}
+        valor={formatoPesos(tipo === 'INGRESO' ? monto : -monto)}
+        tono={tipo === 'INGRESO' ? 'positivo' : 'negativo'}
+        onBorrar={() =>
+          confirmar(
+            '¿Borrar el movimiento?',
+            `${categoria}: ${formatoPesos(monto)}`,
+            'Borrar',
+            () => eliminar.mutateAsync(id),
+          )
+        }
+      />
+    );
+  }
+
+  return (
+    <>
+      {categorias.length > 0 && (
+        <Tarjeta titulo="En qué se fue tu dinero" icono="bar-chart">
+          <BarrasHorizontales datos={categorias} />
+        </Tarjeta>
+      )}
+      <Tarjeta titulo="Movimientos" icono="swap-vert" orden={1}>
+        {filas.length === 0 && (
+          <Vacio icono="account-balance-wallet">No hay movimientos este mes.</Vacio>
+        )}
+        {filas.map(({ fila }) => fila)}
+        {hogar.some(({ pendiente, te_deben }) => pendiente > 0 || te_deben > 0) && (
+          <Nota>Lo pendiente de pago y lo que te deben no suma en tu balance.</Nota>
+        )}
+      </Tarjeta>
+    </>
+  );
+}
+
+// Los gastos del hogar se borran desde Hogar; aquí se abre su deuda o el historial
+function filaDelHogar(gasto: MovimientoHogar) {
+  const { id, descripcion, fecha, total, mi_parte, pague_yo, deuda_id, pendiente, te_deben } =
+    gasto;
+  const detalle = [
+    `${formatoFecha(fecha)} · Hogar`,
+    `Tu parte de ${formatoPesos(total)}`,
+    pendiente > 0 && `Pendiente de pago: ${formatoPesos(pendiente)}`,
+    te_deben > 0 && `Te deben: ${formatoPesos(te_deben)}`,
+    !pague_yo && pendiente === 0 && 'Pagado',
+  ]
+    .filter(Boolean)
+    .join('\n');
+  return (
+    <Fila
+      key={id}
+      icono={pendiente > 0 ? 'schedule' : iconoDeCategoria('Hogar')}
+      titulo={descripcion}
+      detalle={detalle}
+      valor={formatoPesos(-mi_parte)}
+      tono={pendiente > 0 ? 'normal' : 'negativo'}
+      onPress={() => {
+        if (deuda_id) router.push({ pathname: '/deuda/[id]', params: { id: deuda_id } });
+        else router.push('/gastos');
+      }}
+    />
   );
 }
 

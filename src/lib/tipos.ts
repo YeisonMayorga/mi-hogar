@@ -28,6 +28,26 @@ export type Movimiento = {
   fecha: string;
 };
 
+// Mi parte de un gasto del hogar, tal como entra en mis finanzas
+export type MovimientoHogar = {
+  id: string;
+  descripcion: string;
+  fecha: string;
+  total: number;
+  mi_parte: number;
+  pague_yo: boolean;
+  deuda_id: string | null;
+  pendiente: number;
+  te_deben: number;
+};
+
+export type Compra = {
+  id: string;
+  descripcion: string;
+  creado_por: string;
+  comprada_por: string | null;
+};
+
 export type Meta = {
   id: string;
   nombre: string;

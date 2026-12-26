@@ -8,6 +8,7 @@ import { supabase } from '@/lib/supabase';
 import type {
   Abono,
   Activo,
+  Compra,
   Contador,
   Corte,
   Cuota,
@@ -18,6 +19,7 @@ import type {
   Meta,
   Miembro,
   Movimiento,
+  MovimientoHogar,
   Perfil,
   Recordatorio,
 } from '@/lib/tipos';
@@ -117,6 +119,25 @@ export function useMovimientos(mes: Date) {
   });
 }
 
+// Mi parte de los gastos del hogar; se calcula en la base de datos y no se edita aquí
+export function useMovimientosHogar(mes: Date) {
+  const inicio = aFechaIso(new Date(mes.getFullYear(), mes.getMonth(), 1));
+  const fin = aFechaIso(new Date(mes.getFullYear(), mes.getMonth() + 1, 1));
+  return useQuery({
+    queryKey: ['movimientos-hogar', inicio],
+    queryFn: () =>
+      datos<MovimientoHogar[]>(
+        supabase
+          .from('movimiento_hogar')
+          .select('*')
+          .gte('fecha', inicio)
+          .lt('fecha', fin)
+          .order('fecha', { ascending: false })
+          .order('creado_en', { ascending: false }),
+      ),
+  });
+}
+
 export function useMetas() {
   return useQuery({
     queryKey: ['metas'],
@@ -145,6 +166,23 @@ export function useGastos(hogarId: string | undefined) {
           .order('fecha', { ascending: false })
           .order('creado_en', { ascending: false })
           .limit(LIMITE_GASTOS),
+      ),
+  });
+}
+
+export function useCompras(hogarId: string | undefined) {
+  return useQuery({
+    queryKey: ['compras', hogarId],
+    enabled: !!hogarId,
+    // Otros miembros la cambian mientras alguien compra
+    staleTime: 0,
+    queryFn: () =>
+      datos<Compra[]>(
+        supabase
+          .from('compra_pendiente')
+          .select('id, descripcion, creado_por, comprada_por')
+          .eq('hogar_id', hogarId)
+          .order('creado_en'),
       ),
   });
 }
