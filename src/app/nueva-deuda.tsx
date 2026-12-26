@@ -7,6 +7,7 @@ import { CampoMonto } from '@/components/campo-monto';
 import { CampoTexto } from '@/components/campo-texto';
 import { CampoOpciones } from '@/components/opciones';
 import { PantallaFormulario } from '@/components/pantalla-formulario';
+import { Nota } from '@/components/tarjeta';
 import { planDeCuotas } from '@/lib/calculos';
 import {
   datos,
@@ -40,6 +41,7 @@ type Valores = {
   nombreExterno: string;
   concepto: string;
   monto: string;
+  conDinero: 'SI' | 'NO';
   fecha: string;
   cuotas: string;
   primeraCuota: string;
@@ -63,12 +65,14 @@ function FormularioDeuda({ hogar, miembros }: DatosHogar) {
       nombreExterno: '',
       concepto: '',
       monto: '',
+      conDinero: 'SI',
       fecha: hoy(),
       cuotas: '',
       primeraCuota: aFechaIso(sumarMeses(new Date(), 1)),
       recordar: 'SI',
     },
   });
+  const debo = useWatch({ control, name: 'direccion' }) === 'DEBO';
   const persona = useWatch({ control, name: 'persona' });
   const conCuotas = Number(useWatch({ control, name: 'cuotas' })) > 0;
 
@@ -89,6 +93,7 @@ function FormularioDeuda({ hogar, miembros }: DatosHogar) {
           nombre_externo: externa ? valores.nombreExterno : null,
           concepto: valores.concepto,
           monto_total: total,
+          con_dinero: valores.conDinero === 'SI',
           fecha: valores.fecha,
         })
         .select('id')
@@ -155,6 +160,18 @@ function FormularioDeuda({ hogar, miembros }: DatosHogar) {
       )}
       <CampoTexto control={control} nombre="concepto" etiqueta="Concepto" />
       <CampoMonto control={control} nombre="monto" etiqueta="Monto total" />
+      <CampoOpciones
+        control={control}
+        nombre="conDinero"
+        etiqueta={debo ? '¿Te entregaron ese dinero?' : '¿Entregaste ese dinero?'}
+        opciones={SI_NO}
+        segmentado
+      />
+      <Nota>
+        {debo
+          ? 'Elige No si compraste a crédito o si ya tenías la deuda: tu disponible bajará solo con cada abono. No registres esa compra también como egreso.'
+          : 'Elige No si ya te lo debían o si no salió de tu dinero.'}
+      </Nota>
       <CampoFecha control={control} nombre="fecha" etiqueta="Fecha" />
       <CampoTexto
         control={control}

@@ -10,7 +10,7 @@ import { PREDETERMINADO, sonidoElegido, type Sonido } from '@/lib/sonidos';
 import type { Fijo, Recordatorio } from '@/lib/tipos';
 
 const CANALES = {
-  recordatorios: 'Recordatorios y gastos fijos',
+  recordatorios: 'Recordatorios, ingresos y gastos fijos',
   energia: 'Lectura diaria de energía',
   hogar: 'Gastos del hogar',
 };
@@ -126,11 +126,19 @@ export function programarAvisos(
           body: `Fecha de pago: ${formatoFecha(aFechaIso(pago))}`,
         })),
       );
-    const deFijos = avisosDeFijos(fijos, ahora).map(({ fijo, esHoy, aviso }) => ({
-      aviso,
-      title: `${esHoy ? 'Hoy' : 'Mañana'} vence: ${fijo.nombre}`,
-      body: `${formatoPesos(fijo.monto)}. ${fijo.hogar_id ? 'Gasto fijo del hogar' : 'Gasto fijo personal'}.`,
-    }));
+    const deFijos = avisosDeFijos(fijos, ahora).map(({ fijo, esHoy, aviso }) =>
+      fijo.tipo === 'INGRESO'
+        ? {
+            aviso,
+            title: `Hoy debe llegar: ${fijo.nombre}`,
+            body: `${formatoPesos(fijo.monto)}. Márcalo como recibido cuando lo tengas.`,
+          }
+        : {
+            aviso,
+            title: `${esHoy ? 'Hoy' : 'Mañana'} vence: ${fijo.nombre}`,
+            body: `${formatoPesos(fijo.monto)}. ${fijo.hogar_id ? 'Gasto fijo del hogar' : 'Gasto fijo personal'}.`,
+          },
+    );
     const avisos = [...deRecordatorios, ...deFijos]
       .sort((a, b) => a.aviso.getTime() - b.aviso.getTime())
       .slice(0, MAX_AVISOS);

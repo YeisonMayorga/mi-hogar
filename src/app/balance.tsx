@@ -8,8 +8,8 @@ import { Fila } from '@/components/fila';
 import { BarraPartes } from '@/components/graficas';
 import { Pantalla } from '@/components/pantalla';
 import { Dato, Nota, Tarjeta } from '@/components/tarjeta';
-import { balanceGeneral } from '@/lib/calculos';
-import { useActivos, useDeudas, usePerfiles, useUsuarioId } from '@/lib/consultas';
+import { balanceGeneral, esCorriente } from '@/lib/calculos';
+import { useActivos, useDeudas, useDisponible, usePerfiles, useUsuarioId } from '@/lib/consultas';
 import { formatoDecimal, formatoPesos } from '@/lib/dinero';
 import { formatoFecha, hoy } from '@/lib/fechas';
 import { ICONO_ACTIVO } from '@/lib/iconos';
@@ -19,6 +19,7 @@ import type { Activo, Deuda } from '@/lib/tipos';
 export default function BalanceGeneral() {
   const activos = useActivos();
   const deudas = useDeudas();
+  const dinero = useDisponible(new Date());
 
   return (
     <Pantalla>
@@ -26,10 +27,15 @@ export default function BalanceGeneral() {
         {(listaActivos) => (
           <Consulta consulta={deudas}>
             {(listaDeudas) => (
-              <Reporte
-                activos={listaActivos}
-                deudas={listaDeudas.filter(({ saldo }) => saldo > 0)}
-              />
+              <Consulta consulta={dinero}>
+                {(actual) => (
+                  <Reporte
+                    activos={listaActivos}
+                    deudas={listaDeudas.filter(({ saldo }) => saldo > 0)}
+                    disponible={actual && actual.disponible}
+                  />
+                )}
+              </Consulta>
             )}
           </Consulta>
         )}
@@ -38,10 +44,13 @@ export default function BalanceGeneral() {
   );
 }
 
-function Reporte({ activos, deudas }: { activos: Activo[]; deudas: Deuda[] }) {
+type Props = { activos: Activo[]; deudas: Deuda[]; disponible: number | null };
+
+function Reporte({ activos, deudas, disponible }: Props) {
   const usuarioId = useUsuarioId();
   const { nombreDe } = usePerfiles();
-  const resumen = balanceGeneral(activos, deudas, usuarioId);
+  const resumen = balanceGeneral(activos, deudas, usuarioId, disponible);
+  const nombreDisponible = disponible === null ? 'Efectivo y cuentas' : 'Disponible';
   const { totalActivos, pasivos, patrimonio, endeudamiento } = resumen;
   const porCobrar = deudas.filter((d) => d.acreedor_id === usuarioId);
   const porPagar = deudas.filter((d) => d.acreedor_id !== usuarioId);
@@ -65,7 +74,7 @@ function Reporte({ activos, deudas }: { activos: Activo[]; deudas: Deuda[] }) {
   function compartir() {
     const lineas = [
       `Balance general al ${formatoFecha(hoy())}`,
-      `Efectivo y cuentas: ${formatoPesos(resumen.disponibles)}`,
+      `${nombreDisponible}: ${formatoPesos(resumen.disponibles)}`,
       `Otros activos: ${formatoPesos(resumen.otrosActivos)}`,
       `Me deben: ${formatoPesos(resumen.porCobrar)}`,
       `Total activos: ${formatoPesos(totalActivos)}`,
@@ -100,7 +109,7 @@ function Reporte({ activos, deudas }: { activos: Activo[]; deudas: Deuda[] }) {
         <Tarjeta titulo="Cómo se reparten tus activos" icono="donut-large">
           <BarraPartes
             partes={[
-              { nombre: 'Efectivo y cuentas', valor: resumen.disponibles },
+              { nombre: nombreDisponible, valor: resumen.disponibles },
               { nombre: 'Otros activos', valor: resumen.otrosActivos },
               { nombre: 'Me deben', valor: resumen.porCobrar },
             ]}
@@ -109,20 +118,35 @@ function Reporte({ activos, deudas }: { activos: Activo[]; deudas: Deuda[] }) {
       )}
 
       <Tarjeta titulo="Activos: lo que tienes" icono="account-balance-wallet">
-        {activos.length === 0 && <Nota>Aún no has agregado activos.</Nota>}
+        <Fila
+          icono="account-balance-wallet"
+          titulo="Mi disponible"
+          detalle={
+            disponible === null
+              ? 'Toca para escribir cuánto dinero tienes. La app sigue la cuenta desde ahí.'
+              : 'Se calcula con tus movimientos. Toca para corregir.'
+          }
+          valor={disponible === null ? undefined : formatoPesos(disponible)}
+          tono={disponible !== null && disponible < 0 ? 'negativo' : 'normal'}
+          onPress={() => router.push('/disponible')}
+        />
         {activos.map((activo) => (
           <Fila
             key={activo.id}
             icono={ICONO_ACTIVO[activo.tipo]}
             titulo={activo.nombre}
-            detalle={`${NOMBRE_ACTIVO[activo.tipo]}. Toca para editar.`}
+            detalle={
+              disponible !== null && esCorriente(activo)
+                ? 'No se suma: ya está en tu disponible. Toca para borrarlo.'
+                : `${NOMBRE_ACTIVO[activo.tipo]}. Toca para editar.`
+            }
             valor={formatoPesos(activo.valor)}
             onPress={() => router.push({ pathname: '/activo', params: { id: activo.id } })}
           />
         ))}
         <Nota>
-          Tus metas de ahorro no se suman, porque ese dinero suele estar en una cuenta. Si no lo
-          está, agrégalo como activo.
+          Tus metas de ahorro no se suman aparte: ese dinero ya hace parte de tu disponible o de tus
+          cuentas.
         </Nota>
       </Tarjeta>
 

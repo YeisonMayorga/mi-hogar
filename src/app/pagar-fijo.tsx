@@ -32,6 +32,7 @@ function FormularioPago({ fijo, mes, hogar, miembros }: Props) {
   const volver = useVolver();
   const usuarioId = useUsuarioId();
   const { nombreDe } = usePerfiles();
+  const esIngreso = fijo.tipo === 'INGRESO';
   const { control, handleSubmit } = useForm<Valores>({
     resolver: zodResolver(esquemaPagoFijo),
     defaultValues: {
@@ -60,7 +61,7 @@ function FormularioPago({ fijo, mes, hogar, miembros }: Props) {
       <Tarjeta titulo={fijo.nombre} icono="event">
         <Dato etiqueta="Mes" valor={nombreMes(deFechaIso(mes))} />
       </Tarjeta>
-      <CampoMonto control={control} nombre="monto" etiqueta="Valor pagado" />
+      <CampoMonto control={control} nombre="monto" etiqueta={esIngreso ? 'Valor recibido' : 'Valor pagado'} />
       {fijo.hogar_id && miembros.length > 1 && <CampoAporte control={control} nombre="aporte" />}
       {fijo.hogar_id && !saldado && (
         <CampoOpciones
@@ -70,15 +71,19 @@ function FormularioPago({ fijo, mes, hogar, miembros }: Props) {
           opciones={miembros.map((m) => ({ valor: m.id, texto: nombreDe(m.perfil_id) }))}
         />
       )}
-      <CampoFecha control={control} nombre="fecha" etiqueta="Fecha de pago" />
+      <CampoFecha
+        control={control}
+        nombre="fecha"
+        etiqueta={esIngreso ? '¿Cuándo llegó?' : 'Fecha de pago'}
+      />
       <Nota>
         {fijo.hogar_id
           ? `Reparto: ${NOMBRE_REPARTO[hogar.tipo_reparto].toLowerCase()}. La parte de cada uno aparece en sus finanzas.`
-          : 'Se registra como egreso en tus finanzas.'}
+          : `Se registra como ${esIngreso ? 'ingreso' : 'egreso'} en tus finanzas.`}
       </Nota>
       {saldado && <Nota>Queda pagado: nadie le debe nada a nadie.</Nota>}
       <Boton
-        titulo="Pagado"
+        titulo={esIngreso ? 'Recibido' : 'Pagado'}
         icono="check"
         onPress={handleSubmit((valores) => pagar.mutate(valores, { onSuccess: volver }))}
         cargando={pagar.isPending || pagar.isSuccess}

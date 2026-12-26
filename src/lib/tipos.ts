@@ -24,7 +24,7 @@ export type Movimiento = {
   id: string;
   tipo: TipoMovimiento;
   categoria: string;
-  // Solo la tienen los pagos de gastos fijos
+  // Solo la tienen los ingresos y gastos fijos
   descripcion: string | null;
   monto: number;
   fecha: string;
@@ -44,11 +44,13 @@ export type MovimientoHogar = {
   saldado: boolean;
 };
 
-export type Ambito = 'PERSONAL' | 'HOGAR';
+export type Ambito = 'INGRESO' | 'PERSONAL' | 'HOGAR';
 
 // Las fechas de los meses siempre llevan el día 1
 export type Fijo = {
   id: string;
+  // Los ingresos siempre son personales
+  tipo: TipoMovimiento;
   hogar_id: string | null;
   nombre: string;
   categoria: string | null;
@@ -56,6 +58,19 @@ export type Fijo = {
   dia: number;
   desde: string;
   pago_fijo: { mes: string }[];
+};
+
+// Mi dinero al cierre de un mes, o a hoy si es el mes actual
+export type Disponible = {
+  contado_el: string;
+  antes: number;
+  ingresos: number;
+  egresos: number;
+  // Préstamos, abonos y lo que puse por los demás; negativo si salió más de lo que entró
+  deudas: number;
+  disponible: number;
+  // Registrado con fecha de los días que faltan del mes
+  por_venir: number;
 };
 
 export type Compra = {

@@ -13,6 +13,7 @@ import type {
   Corte,
   Cuota,
   Deuda,
+  Disponible,
   Fijo,
   Gasto,
   Hogar,
@@ -139,6 +140,22 @@ export function useMovimientosHogar(mes: Date) {
   });
 }
 
+// null: aún no se ha escrito cuánto dinero hay, o el mes es anterior a ese día
+export function useDisponible(mes: Date) {
+  const usuarioId = useUsuarioId();
+  const inicio = aFechaIso(new Date(mes.getFullYear(), mes.getMonth(), 1));
+  return useQuery({
+    queryKey: ['disponible', usuarioId, inicio],
+    enabled: !!usuarioId,
+    queryFn: async () => {
+      const filas = await datos<Disponible[]>(
+        supabase.rpc('disponible_del_mes', { p_mes: inicio }),
+      );
+      return filas[0] ?? null;
+    },
+  });
+}
+
 export function useMetas() {
   return useQuery({
     queryKey: ['metas'],
@@ -171,7 +188,7 @@ export function useGastos(hogarId: string | undefined) {
   });
 }
 
-// Los personales y los del hogar
+// Mis ingresos y gastos fijos, y los gastos fijos del hogar
 export function useFijos() {
   const usuarioId = useUsuarioId();
   return useQuery({
@@ -181,7 +198,7 @@ export function useFijos() {
       datos<Fijo[]>(
         supabase
           .from('gasto_fijo')
-          .select('id, hogar_id, nombre, categoria, monto, dia, desde, pago_fijo(mes)')
+          .select('id, tipo, hogar_id, nombre, categoria, monto, dia, desde, pago_fijo(mes)')
           .order('dia')
           .order('nombre'),
       ),

@@ -97,9 +97,9 @@ function Navegador() {
         <Stack.Screen name="miembros" options={{ title: 'Miembros e invitación' }} />
         <Stack.Screen name="gastos" options={{ title: 'Movimientos del hogar' }} />
         <Stack.Screen name="compras" options={{ title: 'Compras pendientes' }} />
-        <Stack.Screen name="fijos" options={{ title: 'Gastos fijos' }} />
-        <Stack.Screen name="fijo" options={{ title: 'Gasto fijo' }} />
-        <Stack.Screen name="pagar-fijo" options={{ title: 'Pagar gasto fijo' }} />
+        <Stack.Screen name="fijos" options={{ title: 'Ingresos y gastos fijos' }} />
+        <Stack.Screen name="fijo" options={{ title: 'Ingreso o gasto fijo' }} />
+        <Stack.Screen name="pagar-fijo" options={{ title: 'Registrar el fijo del mes' }} />
         <Stack.Screen name="energia" options={{ headerShown: false }} />
         <Stack.Screen name="nombre-hogar" options={{ title: 'Nombre del hogar' }} />
         <Stack.Screen name="reparto" options={{ title: 'Reparto de gastos' }} />
@@ -108,6 +108,7 @@ function Navegador() {
         <Stack.Screen name="nueva-meta" options={{ title: 'Nueva meta' }} />
         <Stack.Screen name="meta/[id]" options={{ title: 'Meta de ahorro' }} />
         <Stack.Screen name="balance" options={{ title: 'Balance general' }} />
+        <Stack.Screen name="disponible" options={{ title: 'Mi disponible' }} />
         <Stack.Screen name="activo" options={{ title: 'Activo' }} />
         <Stack.Screen name="simulador" options={{ title: 'Simulador de créditos' }} />
         <Stack.Screen name="nuevo-gasto" options={{ title: 'Nuevo gasto del hogar' }} />

@@ -11,6 +11,7 @@ import { Fila } from '@/components/fila';
 import { BarrasHorizontales } from '@/components/graficas';
 import { Pantalla } from '@/components/pantalla';
 import { Nota, Tarjeta, Vacio } from '@/components/tarjeta';
+import { TarjetaDisponible } from '@/components/tarjeta-disponible';
 import { balance, egresosDelHogar, egresosPorCategoria } from '@/lib/calculos';
 import { borrar, useAccion, useMovimientos, useMovimientosHogar } from '@/lib/consultas';
 import { formatoPesos } from '@/lib/dinero';
@@ -74,11 +75,13 @@ export default function Finanzas() {
         onPress={() => router.push('/nuevo-movimiento')}
       />
       <BotonTexto
-        titulo="Gastos fijos"
+        titulo="Ingresos y gastos fijos"
         icono="event-repeat"
         onPress={() => router.push('/fijos')}
       />
       <BotonTexto titulo="Metas de ahorro" icono="savings" onPress={() => router.push('/metas')} />
+
+      <TarjetaDisponible mes={mes} />
 
       <Consulta consulta={movimientos}>
         {(propios) => (

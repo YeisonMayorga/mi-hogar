@@ -91,7 +91,7 @@ export const esquemaGasto = z.object({
 });
 
 export const esquemaFijo = z.object({
-  nombre: texto('Escribe qué se paga'),
+  nombre: texto('Escribe un nombre'),
   categoria: z.string(),
   monto,
   dia: z.string().regex(/^(0?[1-9]|[12]\d|3[01])$/, 'Escribe un día del 1 al 31'),
@@ -109,6 +109,7 @@ export const esquemaDeuda = z
     nombreExterno: z.string().trim().max(80, 'Usa máximo 80 caracteres'),
     concepto: texto('Escribe el concepto'),
     monto,
+    conDinero: z.enum(['SI', 'NO']),
     fecha,
     cuotas: z.string().regex(/^\d{0,2}$/, 'Escribe un número'),
     primeraCuota: fecha,
@@ -159,6 +160,9 @@ export const esquemaActivo = z.object({
 });
 
 const montoOpcional = z.string().regex(/^\d{0,12}$/, 'Escribe un monto');
+
+// Vacío significa cero
+export const esquemaDisponible = z.object({ monto: montoOpcional });
 
 export const esquemaSimulacion = z.object({
   tipo: z.enum(['TARJETA', 'AVANCE', 'LIBRE', 'VEHICULO', 'VIVIENDA']),

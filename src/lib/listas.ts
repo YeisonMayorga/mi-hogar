@@ -7,7 +7,8 @@ export const NOMBRE_REPARTO: Record<TipoReparto, string> = {
 };
 
 export const AMBITOS: { valor: Ambito; texto: string }[] = [
-  { valor: 'PERSONAL', texto: 'Personales' },
+  { valor: 'INGRESO', texto: 'Ingresos' },
+  { valor: 'PERSONAL', texto: 'Mis gastos' },
   { valor: 'HOGAR', texto: 'Del hogar' },
 ];
 

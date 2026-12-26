@@ -9,7 +9,8 @@ import { CampoTexto } from '@/components/campo-texto';
 import { confirmar } from '@/components/confirmar';
 import { CampoOpciones } from '@/components/opciones';
 import { PantallaFormulario } from '@/components/pantalla-formulario';
-import { borrar, datos, useAccion, useActivos } from '@/lib/consultas';
+import { esCorriente } from '@/lib/calculos';
+import { borrar, datos, useAccion, useActivos, useDisponible } from '@/lib/consultas';
 import { mensajeError } from '@/lib/errores';
 import { ICONO_ACTIVO } from '@/lib/iconos';
 import { comoOpciones, NOMBRE_ACTIVO } from '@/lib/listas';
@@ -21,20 +22,27 @@ import { useVolver } from '@/lib/volver';
 export default function PantallaActivo() {
   const { id } = useLocalSearchParams<{ id?: string }>();
   const activo = useActivos().data?.find((a) => a.id === id);
+  const conDisponible = useDisponible(new Date());
 
-  if (id && !activo) return null;
-  return <FormularioActivo activo={activo} />;
+  if ((id && !activo) || conDisponible.isLoading) return null;
+  return <FormularioActivo activo={activo} conDisponible={!!conDisponible.data} />;
 }
 
 type Valores = { nombre: string; tipo: TipoActivo; valor: string };
 
-function FormularioActivo({ activo }: { activo?: Activo }) {
+type Props = { activo?: Activo; conDisponible: boolean };
+
+function FormularioActivo({ activo, conDisponible }: Props) {
   const volver = useVolver();
+  // El efectivo y las cuentas ya están en el disponible
+  const tipos = comoOpciones(NOMBRE_ACTIVO).filter(
+    ({ valor }) => !conDisponible || !esCorriente({ tipo: valor }) || valor === activo?.tipo,
+  );
   const { control, handleSubmit } = useForm<Valores>({
     resolver: zodResolver(esquemaActivo),
     defaultValues: {
       nombre: activo?.nombre ?? '',
-      tipo: activo?.tipo ?? 'CUENTA',
+      tipo: activo?.tipo ?? tipos[0].valor,
       valor: activo ? String(activo.valor) : '',
     },
   });
@@ -54,7 +62,7 @@ function FormularioActivo({ activo }: { activo?: Activo }) {
         control={control}
         nombre="tipo"
         etiqueta="Tipo"
-        opciones={comoOpciones(NOMBRE_ACTIVO).map((opcion) => ({
+        opciones={tipos.map((opcion) => ({
           ...opcion,
           icono: ICONO_ACTIVO[opcion.valor],
         }))}

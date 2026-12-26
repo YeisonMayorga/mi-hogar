@@ -1,8 +1,10 @@
 import { aFechaIso, deFechaIso, proximasFechas, sumarDias, sumarMeses } from './fechas';
 import type {
   Activo,
+  Ambito,
   Cuota,
   Deuda,
+  Disponible,
   Fijo,
   Frecuencia,
   Lectura,
@@ -84,21 +86,25 @@ export function saldosPorPersona(
   return [...saldos].filter(([, saldo]) => saldo !== 0).map(([id, saldo]) => ({ id, saldo }));
 }
 
-const CORRIENTES: Activo['tipo'][] = ['EFECTIVO', 'CUENTA'];
+// Dinero que se puede usar ya: es lo que mide el disponible
+export const esCorriente = ({ tipo }: Pick<Activo, 'tipo'>) =>
+  tipo === 'EFECTIVO' || tipo === 'CUENTA';
 
-// Lo que tengo y me deben, menos lo que debo
+// Lo que tengo y me deben, menos lo que debo. Con el disponible calculado,
+// el efectivo y las cuentas escritos a mano no se suman: serían el mismo dinero.
 export function balanceGeneral(
   activos: Pick<Activo, 'tipo' | 'valor'>[],
   deudas: Pick<Deuda, 'acreedor_id' | 'saldo'>[],
   yo: string,
+  disponible: number | null = null,
 ) {
-  let disponibles = 0;
+  let disponibles = disponible ?? 0;
   let otrosActivos = 0;
   let porCobrar = 0;
   let pasivos = 0;
-  for (const { tipo, valor } of activos) {
-    if (CORRIENTES.includes(tipo)) disponibles += valor;
-    else otrosActivos += valor;
+  for (const activo of activos) {
+    if (!esCorriente(activo)) otrosActivos += activo.valor;
+    else if (disponible === null) disponibles += activo.valor;
   }
   for (const { acreedor_id, saldo } of deudas) {
     if (acreedor_id === yo) porCobrar += saldo;
@@ -116,6 +122,9 @@ export function balanceGeneral(
     endeudamiento: totalActivos > 0 ? (pasivos / totalActivos) * 100 : null,
   };
 }
+
+export const ambitoDe = ({ tipo, hogar_id }: Pick<Fijo, 'tipo' | 'hogar_id'>): Ambito =>
+  tipo === 'INGRESO' ? 'INGRESO' : hogar_id ? 'HOGAR' : 'PERSONAL';
 
 export type FijoPendiente = { fijo: Fijo; mes: string; vence: string };
 
@@ -142,9 +151,38 @@ export function fijosPendientes(fijos: Fijo[], ahora: Date): FijoPendiente[] {
   return pendientes.sort((a, b) => a.vence.localeCompare(b.vence));
 }
 
+// Lo que me tocaría de un gasto del hogar. Sin los datos del reparto, partes iguales.
+export function parteEstimada(
+  monto: number,
+  tipo: TipoReparto,
+  miembros: Pick<Miembro, 'perfil_id' | 'porcentaje' | 'ingreso_reparto'>[],
+  yo: string,
+) {
+  const peso = (m: (typeof miembros)[number]) =>
+    tipo === 'PORCENTAJE' ? m.porcentaje : tipo === 'PROPORCIONAL' ? m.ingreso_reparto : 1;
+  const mio = miembros.find((m) => m.perfil_id === yo);
+  const total = miembros.reduce((suma, m) => suma + (peso(m) ?? 0), 0);
+  if (!mio) return 0;
+  if (total <= 0 || errorDeReparto(tipo, miembros)) return Math.round(monto / miembros.length);
+  return Math.round((monto * (peso(mio) ?? 0)) / total);
+}
+
+// Con cuánto terminaría el mes si recibo y pago todo lo fijo que falta
+export function proyeccionDelMes(
+  { disponible, por_venir }: Pick<Disponible, 'disponible' | 'por_venir'>,
+  pendientes: FijoPendiente[],
+  miParte: (monto: number) => number,
+) {
+  return pendientes.reduce((total, { fijo }) => {
+    if (fijo.tipo === 'INGRESO') return total + fijo.monto;
+    return total - (fijo.hogar_id ? miParte(fijo.monto) : fijo.monto);
+  }, disponible + por_venir);
+}
+
 const MESES_CON_AVISO = 6;
 
-// A las 9:00 a. m. del día anterior y del día del pago, solo de los meses sin pagar
+// A las 9:00 a. m., solo de los meses sin registrar: los gastos, el día anterior
+// y el día del pago; los ingresos, el día en que deben llegar
 export function avisosDeFijos(fijos: Fijo[], ahora: Date) {
   return fijos.flatMap((fijo) => {
     const pagados = new Set(fijo.pago_fijo.map(({ mes }) => mes));
@@ -156,10 +194,10 @@ export function avisosDeFijos(fijos: Fijo[], ahora: Date) {
       .flatMap((mes) => {
         const pago = vencimiento(fijo, mes);
         pago.setHours(9);
-        return [
-          { fijo, esHoy: false, aviso: sumarDias(pago, -1) },
-          { fijo, esHoy: true, aviso: pago },
-        ];
+        const delDia = { fijo, esHoy: true, aviso: pago };
+        return fijo.tipo === 'INGRESO'
+          ? [delDia]
+          : [{ fijo, esHoy: false, aviso: sumarDias(pago, -1) }, delDia];
       })
       .filter(({ aviso }) => aviso > ahora);
   });

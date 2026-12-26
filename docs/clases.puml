@@ -62,8 +62,13 @@ class ParteGasto {
   id : uuid
   monto : bigint
 }
+class SaldoInicial {
+  monto : bigint
+  momento : timestamp
+}
 class GastoFijo {
   id : uuid
+  tipo : TipoMovimiento
   nombre : string
   categoria : string
   monto : bigint
@@ -83,6 +88,7 @@ class Deuda {
   concepto : string
   montoTotal : bigint
   nombreExterno : string
+  conDinero : boolean
   fecha : date
   +saldo() : bigint
 }
@@ -137,6 +143,7 @@ Miembro "1" -- "0..*" ParteGasto : le corresponde
 
 Hogar "0..1" *-- "0..*" GastoFijo
 Perfil "1" -- "0..*" GastoFijo : crea
+Perfil "1" *-- "0..1" SaldoInicial
 GastoFijo "1" *-- "0..*" PagoFijo
 PagoFijo "0..1" -- "0..1" Movimiento : registra
 PagoFijo "0..1" -- "0..1" GastoHogar : registra

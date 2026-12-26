@@ -8,8 +8,10 @@ import { FijosPendientes } from '@/components/fijos-pendientes';
 import { Fila } from '@/components/fila';
 import { Pantalla } from '@/components/pantalla';
 import { Tarjeta, Vacio } from '@/components/tarjeta';
+import { TarjetaDisponible } from '@/components/tarjeta-disponible';
 import { balance, egresosDelHogar, fijosPendientes } from '@/lib/calculos';
 import {
+  useDisponible,
   useFijos,
   useHogar,
   useMovimientos,
@@ -47,7 +49,10 @@ export default function Inicio() {
   const movimientos = useMovimientos(ahora);
   const delHogar = useMovimientosHogar(ahora);
   const recordatorios = useRecordatorios();
-  const porPagar = fijosPendientes(useFijos().data ?? [], ahora);
+  const dinero = useDisponible(ahora);
+  const pendientes = fijosPendientes(useFijos().data ?? [], ahora);
+  const porRecibir = pendientes.filter(({ fijo }) => fijo.tipo === 'INGRESO');
+  const porPagar = pendientes.filter(({ fijo }) => fijo.tipo === 'EGRESO');
   const { data: perfiles } = usePerfiles();
 
   const nombre = perfiles
@@ -74,17 +79,18 @@ export default function Inicio() {
               onPress={() => router.push('/ajustes')}
             />
           }
-          etiqueta={`Mi balance: ${nombreMes(ahora)}`}
-          valor={resumen?.total}
+          etiqueta={dinero.data ? 'Disponible hoy' : `Mi balance: ${nombreMes(ahora)}`}
+          // Mientras carga no se muestra el balance, para que la cifra no cambie de significado
+          valor={dinero.isLoading ? undefined : (dinero.data?.disponible ?? resumen?.total)}
         >
           <Indicador
             icono="south-west"
-            etiqueta="Ingresos"
+            etiqueta="Ingresos del mes"
             valor={resumen && formatoPesos(resumen.ingresos)}
           />
           <Indicador
             icono="north-east"
-            etiqueta="Egresos"
+            etiqueta="Egresos del mes"
             valor={resumen && formatoPesos(resumen.egresos)}
           />
         </Encabezado>
@@ -99,6 +105,14 @@ export default function Inicio() {
           ) : (
             <Consulta consulta={delHogar}>{() => null}</Consulta>
           )}
+        </Tarjeta>
+      )}
+
+      <TarjetaDisponible mes={ahora} />
+
+      {porRecibir.length > 0 && (
+        <Tarjeta titulo="Ingresos fijos por recibir" icono="payments" orden={1}>
+          <FijosPendientes pendientes={porRecibir} />
         </Tarjeta>
       )}
 
