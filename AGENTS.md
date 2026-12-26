@@ -70,7 +70,7 @@ App móvil Android de finanzas propias y compartidas del hogar, con control diar
 ## Decisiones
 - Ingreso con correo y contraseña; Google queda para después. El nombre se envía en los metadatos del registro (`nombre`) y un trigger crea el `perfil`.
 - "Confirm email" está desactivado en Supabase hasta configurar un SMTP propio; recuperar la contraseña también queda para entonces.
-- Para crear una cuenta hace falta un código: el maestro (`private.codigo_acceso`, solo visible en Supabase) o el de invitación de un hogar. Lo exige un trigger en `auth.users` (migración `codigo_de_acceso`; mientras no se suba, la app acepta cualquiera), así que también aplica a la app Mi Casa, que comparte las cuentas. No escribas el código maestro en el repositorio.
+- Para crear una cuenta hace falta un código: el maestro (`private.codigo_acceso`, solo visible en Supabase) o el de invitación de un hogar. Lo exige un trigger en `auth.users`, así que también aplica a la app Mi Casa, que comparte las cuentas. No escribas el código maestro en el repositorio.
 - PIN opcional de 4 a 6 dígitos, solo en el celular (SecureStore), con huella como alternativa. Tras 5 intentos fallidos se cierra la sesión y se borra el PIN. Se pide al abrir la app y al volver después de más de 15 minutos en segundo plano.
 - Pestañas: Inicio, Finanzas, Hogar y Deudas. Todo lo compartido (movimientos, cuentas, compras pendientes, gastos fijos, energía, miembros) se abre desde Hogar.
 - La interfaz maneja un hogar; las tablas admiten varios.
