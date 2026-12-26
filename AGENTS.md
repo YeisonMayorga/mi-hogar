@@ -93,8 +93,9 @@ App móvil Android de finanzas propias y compartidas del hogar, con control diar
 
 ## Publicar una actualización
 Los celulares se actualizan desde la app (`src/lib/actualizaciones.ts`). Publica solo cuando te lo pida.
-- **Sin cambios nativos** (pantallas, textos, cálculos): no cambies `version`. Escribe las novedades en `extra.novedades` de `app.json` y corre `npx eas-cli@latest update --channel preview --environment preview --message "..."`.
-- **Con cambios nativos** (librerías nativas, plugins, permisos, ícono, sonidos de avisos, SDK): sube `version`, porque es el `runtimeVersion` y evita que un cambio llegue a un APK que no lo soporta. Genera el APK con el perfil `preview`, pruébalo, y sube una etiqueta anotada `v<version>` con las novedades y la línea `apk: <enlace de EAS>`. `.github/workflows/publicar-apk.yml` lo publica.
+- `version` es el número que ve la gente y sube en cada publicación. `runtimeVersion` es la versión del último APK con cambios nativos: una actualización solo llega a los APK con ese mismo valor.
+- **Sin cambios nativos** (pantallas, textos, cálculos): sube `version` y no toques `runtimeVersion`. Escribe las novedades en `extra.novedades` de `app.json` y corre `npx eas-cli@latest update --channel preview --environment preview --message "..."`.
+- **Con cambios nativos** (librerías nativas, plugins, permisos, ícono, sonidos de avisos, SDK): sube `version` y pon ese mismo número en `runtimeVersion`; si no, el cambio llegaría a un APK que no lo soporta. Genera el APK con el perfil `preview`, pruébalo, y sube una etiqueta anotada `v<version>` con las novedades y la línea `apk: <enlace de EAS>`. `.github/workflows/publicar-apk.yml` lo publica.
 - Si una versión necesita una migración, súbela antes, y que la versión anterior de la app siga funcionando con ella.
 - Enlace fijo para instalar: https://github.com/YeisonMayorga/mi-hogar/releases/latest/download/mi-hogar.apk
 
