@@ -5,6 +5,7 @@ import { aFechaIso, formatoFecha } from '@/lib/fechas';
 import type { Recordatorio } from '@/lib/tipos';
 
 const CANAL = 'recordatorios';
+const CANAL_ENERGIA = 'energia';
 // Android permite unas 500 alarmas por app; se deja margen
 const MAX_AVISOS = 200;
 
@@ -31,6 +32,33 @@ export async function pedirPermisoDeAvisos() {
   return (await Notifications.requestPermissionsAsync()).granted;
 }
 
+// Las 7:00 p. m. de Colombia (medianoche UTC) en la hora del celular
+function horaDeLectura() {
+  const fecha = new Date();
+  fecha.setUTCHours(0, 0, 0, 0);
+  return { hour: fecha.getHours(), minute: fecha.getMinutes() };
+}
+
+// Android lo repite cada día aunque no se abra la app
+async function programarLecturaDiaria() {
+  await Notifications.setNotificationChannelAsync(CANAL_ENERGIA, {
+    name: 'Lectura diaria de energía',
+    // eslint-disable-next-line import/namespace -- existe, pero la regla no lo detecta
+    importance: Notifications.AndroidImportance.HIGH,
+  });
+  await Notifications.scheduleNotificationAsync({
+    content: {
+      title: 'Lectura de energía',
+      body: 'Registra la lectura de hoy del contador para ver cuánto consumieron.',
+    },
+    trigger: {
+      type: Notifications.SchedulableTriggerInputTypes.DAILY,
+      ...horaDeLectura(),
+      channelId: CANAL_ENERGIA,
+    },
+  });
+}
+
 // Las sincronizaciones van una tras otra para no duplicar avisos
 let cola: Promise<unknown> = Promise.resolve();
 
@@ -44,10 +72,12 @@ export function cancelarAvisos() {
   return enCola(() => Notifications.cancelAllScheduledNotificationsAsync());
 }
 
-export function programarAvisos(recordatorios: Recordatorio[]) {
+export function programarAvisos(recordatorios: Recordatorio[], conContador: boolean) {
   return enCola(async () => {
     await Notifications.cancelAllScheduledNotificationsAsync();
     if (!(await hayPermisoDeAvisos())) return;
+
+    if (conContador) await programarLecturaDiaria();
 
     const ahora = new Date();
     const avisos = recordatorios

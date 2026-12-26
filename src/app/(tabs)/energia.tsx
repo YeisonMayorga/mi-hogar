@@ -2,6 +2,7 @@ import { router } from 'expo-router';
 import { useState } from 'react';
 import { Share } from 'react-native';
 
+import { AvisosDesactivados } from '@/components/avisos-desactivados';
 import { Boton } from '@/components/boton';
 import { BotonTexto } from '@/components/boton-texto';
 import { confirmar } from '@/components/confirmar';
@@ -120,6 +121,7 @@ export default function Energia() {
                     router.push({ pathname: '/nuevo-corte', params: { contadorId: contador.id } })
                   }
                 />
+                <AvisosDesactivados texto="Da permiso para recordarte la lectura todos los días a las 7:00 p. m." />
                 <Consulta consulta={lecturas}>
                   {(historial) => (
                     <Lecturas key={contador.id} historial={historial} ultimoCorte={ultimo?.fecha} />

@@ -11,6 +11,7 @@ import { Nota } from '@/components/tarjeta';
 import { borrar, datos, useAccion, useContadores, useHogar } from '@/lib/consultas';
 import { aDecimal } from '@/lib/dinero';
 import { mensajeError } from '@/lib/errores';
+import { pedirPermisoDeAvisos } from '@/lib/notificaciones';
 import { supabase } from '@/lib/supabase';
 import type { Contador } from '@/lib/tipos';
 import { esquemaContador } from '@/lib/validacion';
@@ -37,13 +38,15 @@ function FormularioContador({ hogarId, contador }: { hogarId: string; contador?:
       valorKwh: contador ? String(contador.valor_kwh).replace('.', ',') : '',
     },
   });
-  const guardar = useAccion(({ nombre, valorKwh }: Valores) => {
+  const guardar = useAccion(async ({ nombre, valorKwh }: Valores) => {
     const fila = { nombre, valor_kwh: aDecimal(valorKwh) };
-    return datos(
+    await datos(
       contador
         ? supabase.from('contador').update(fila).eq('id', contador.id)
         : supabase.from('contador').insert({ ...fila, hogar_id: hogarId }),
     );
+    // Para el aviso diario de la lectura
+    await pedirPermisoDeAvisos().catch(() => false);
   });
   const eliminar = useAccion((id: string) => borrar('contador', id, 'Este contador ya no existe.'));
 

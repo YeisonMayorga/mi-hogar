@@ -74,10 +74,11 @@ App móvil Android de finanzas propias y compartidas del hogar, con control diar
 - La interfaz maneja un hogar; las tablas admiten varios.
 - Solo el administrador configura el reparto: igual, porcentaje o proporcional al ingreso.
 - Dinero en pesos colombianos enteros (`bigint`).
-- Los recordatorios se notifican con notificaciones locales, a las 9:00 a. m. Se reprograman al abrir la app (`src/lib/avisos.ts`).
+- Los recordatorios se notifican con notificaciones locales, a las 9:00 a. m. Se reprograman al abrir la app (`src/lib/avisos.ts`). Si el hogar tiene contador, todos los días a las 7:00 p. m. de Colombia se avisa que falta la lectura.
 - El balance general es personal: suma la tabla `activo` y las deudas por cobrar, y resta las deudas pendientes. Las metas de ahorro no se suman, para no contarlas dos veces.
 - El simulador (`src/lib/credito.ts`) no guarda datos: tarjetas con abono fijo a capital, los demás créditos con cuota fija.
 - `react-dom`, `react-native-worklets` y `react-native-gesture-handler` no se usan en `src/`, y `react-native-reanimated` sí (animaciones), pero todas están fijadas en `package.json`: sin eso, npm instala versiones incompatibles con el SDK y falla la instalación o el APK.
+- La pantalla de arranque usa el logo sobre azul oscuro (`expo-splash-screen` en `app.json`). No la quites: Expo pondría su imagen de relleno.
 - Diseño: colores, fuentes (Manrope), radios y sombras salen de `src/lib/tema.ts`; no escribas colores sueltos ni `fontWeight`. Usa los componentes de `src/components/` (`Pantalla` con `Encabezado`, `Tarjeta`, `Fila`, `Boton`, `graficas.tsx`). Para tocar, `Presionable` (animación y vibración). El contenido tiene un ancho máximo de 720 y las animaciones respetan el ajuste de reducir movimiento del celular.
 - Energía: un solo subcontador, el del hogar. Se toma la lectura cada día y en cada corte (`corte_energia`) se escribe el valor del kWh de ese mes, que no cambia los cortes anteriores. `contador.valor_kwh` solo estima el costo hasta el primer corte; no uses `costo_estimado` de `lectura_consumo`.
 - Las consultas y mutaciones pasan por `src/lib/consultas.ts`; los cálculos puros van en `src/lib/calculos.ts`.

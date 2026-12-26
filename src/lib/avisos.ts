@@ -1,7 +1,13 @@
 import { useQuery } from '@tanstack/react-query';
 import { useEffect } from 'react';
 
-import { queryClient, useRecordatorios, useUsuarioId } from '@/lib/consultas';
+import {
+  queryClient,
+  useContadores,
+  useHogar,
+  useRecordatorios,
+  useUsuarioId,
+} from '@/lib/consultas';
 import { cancelarAvisos, hayPermisoDeAvisos, programarAvisos } from '@/lib/notificaciones';
 
 export function usePermisoDeAvisos() {
@@ -14,6 +20,10 @@ export function useDatosDeLaCuenta() {
   const usuarioId = useUsuarioId();
   const { data: recordatorios } = useRecordatorios();
   const { data: conPermiso } = usePermisoDeAvisos();
+  const { data: datosHogar } = useHogar();
+  const { data: contadores } = useContadores(datosHogar?.hogar.id);
+  // Sin definir mientras carga: así no se borra el aviso diario ya programado
+  const conContador = datosHogar === null ? false : contadores && contadores.length > 0;
 
   useEffect(() => {
     if (!usuarioId) return;
@@ -24,9 +34,9 @@ export function useDatosDeLaCuenta() {
   }, [usuarioId]);
 
   useEffect(() => {
-    if (!usuarioId || !recordatorios || !conPermiso) return;
-    programarAvisos(recordatorios).catch((error) => {
+    if (!usuarioId || !recordatorios || !conPermiso || conContador === undefined) return;
+    programarAvisos(recordatorios, conContador).catch((error) => {
       console.warn('No se pudieron programar los avisos', error);
     });
-  }, [usuarioId, recordatorios, conPermiso]);
+  }, [usuarioId, recordatorios, conPermiso, conContador]);
 }

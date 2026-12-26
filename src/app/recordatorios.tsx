@@ -1,18 +1,15 @@
 import { router } from 'expo-router';
-import { Linking } from 'react-native';
 
+import { AvisosDesactivados } from '@/components/avisos-desactivados';
 import { Boton } from '@/components/boton';
-import { BotonTexto } from '@/components/boton-texto';
 import { confirmar } from '@/components/confirmar';
 import { Consulta } from '@/components/consulta';
 import { Fila } from '@/components/fila';
 import { Pantalla } from '@/components/pantalla';
 import { Nota, Tarjeta, Vacio } from '@/components/tarjeta';
-import { usePermisoDeAvisos } from '@/lib/avisos';
 import { borrar, datos, useAccion, useRecordatorios } from '@/lib/consultas';
 import { aFechaIso, formatoFecha, proximasFechas } from '@/lib/fechas';
 import { NOMBRE_FRECUENCIA } from '@/lib/listas';
-import { pedirPermisoDeAvisos } from '@/lib/notificaciones';
 import { supabase } from '@/lib/supabase';
 import type { Recordatorio } from '@/lib/tipos';
 
@@ -34,11 +31,6 @@ function detalleDe({ activo, proxima_fecha, frecuencia, dias_anticipacion }: Rec
 
 export default function Recordatorios() {
   const recordatorios = useRecordatorios();
-  const permiso = usePermisoDeAvisos();
-  const activarAvisos = useAccion(async () => {
-    // Si Android ya no deja preguntar, solo se puede activar desde los ajustes
-    if (!(await pedirPermisoDeAvisos())) await Linking.openSettings();
-  });
   const alternar = useAccion(({ id, activo }: Recordatorio) =>
     datos(supabase.from('recordatorio').update({ activo: !activo }).eq('id', id)),
   );
@@ -48,12 +40,7 @@ export default function Recordatorios() {
 
   return (
     <Pantalla>
-      {permiso.data === false && (
-        <Tarjeta titulo="Avisos desactivados" icono="notifications-off">
-          <Nota>El celular no mostrará los recordatorios hasta que des permiso.</Nota>
-          <BotonTexto titulo="Permitir avisos" onPress={() => activarAvisos.mutate()} />
-        </Tarjeta>
-      )}
+      <AvisosDesactivados texto="El celular no mostrará los recordatorios hasta que des permiso." />
       <Boton
         titulo="Nuevo recordatorio"
         icono="add"
