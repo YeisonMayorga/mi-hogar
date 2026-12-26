@@ -41,6 +41,7 @@ rectangle "Mi Hogar" {
   package "Energía" {
     usecase "Registrar lectura del contador" as E1
     usecase "Ver consumo y costo estimado" as E2
+    usecase "Hacer el corte del mes" as E3
   }
 }
 
@@ -61,6 +62,7 @@ U -- D3
 U -- D4
 U -- R1
 U -- E1
+U -- E3
 U -- E2
 T -- R2
 R2 -- U

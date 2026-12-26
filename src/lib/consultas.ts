@@ -2,13 +2,14 @@ import { QueryClient, useMutation, useQuery, useQueryClient } from '@tanstack/re
 
 import { cuotasPagadas } from '@/lib/calculos';
 import { ErrorApp } from '@/lib/errores';
-import { aFechaIso, sumarMeses } from '@/lib/fechas';
+import { aFechaIso } from '@/lib/fechas';
 import { useSesion } from '@/lib/sesion';
 import { supabase } from '@/lib/supabase';
 import type {
   Abono,
   Activo,
   Contador,
+  Corte,
   Cuota,
   Deuda,
   Gasto,
@@ -229,11 +230,12 @@ export function useContadores(hogarId: string | undefined) {
   });
 }
 
+// Casi tres años de lecturas diarias; es el máximo que entrega Supabase por consulta
+const LIMITE_LECTURAS = 1000;
+
 export function useLecturas(contadorId: string | undefined) {
-  // Dos meses alcanzan para el consumo del mes actual y el historial en pantalla
-  const desde = aFechaIso(sumarMeses(new Date(), -2));
   return useQuery({
-    queryKey: ['lecturas', contadorId, desde],
+    queryKey: ['lecturas', contadorId],
     enabled: !!contadorId,
     queryFn: () =>
       datos<Lectura[]>(
@@ -241,7 +243,22 @@ export function useLecturas(contadorId: string | undefined) {
           .from('lectura_consumo')
           .select('*')
           .eq('contador_id', contadorId)
-          .gte('fecha', desde)
+          .order('fecha', { ascending: false })
+          .limit(LIMITE_LECTURAS),
+      ),
+  });
+}
+
+export function useCortes(contadorId: string | undefined) {
+  return useQuery({
+    queryKey: ['cortes', contadorId],
+    enabled: !!contadorId,
+    queryFn: () =>
+      datos<Corte[]>(
+        supabase
+          .from('corte_consumo')
+          .select('*')
+          .eq('contador_id', contadorId)
           .order('fecha', { ascending: false }),
       ),
   });

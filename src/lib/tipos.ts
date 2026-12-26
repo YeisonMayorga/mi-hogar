@@ -81,7 +81,19 @@ export type Lectura = {
   valor: number;
   dias: number | null;
   consumo_kwh: number | null;
-  costo_estimado: number | null;
+};
+
+// Las lecturas faltan si se borraron después de hacer el corte
+export type Corte = {
+  id: string;
+  fecha: string;
+  valor_kwh: number;
+  fecha_inicial: string | null;
+  lectura_inicial: number | null;
+  fecha_final: string | null;
+  lectura_final: number | null;
+  consumo_kwh: number | null;
+  costo: number | null;
 };
 
 export type TipoActivo = 'EFECTIVO' | 'CUENTA' | 'INVERSION' | 'VEHICULO' | 'INMUEBLE' | 'OTRO';

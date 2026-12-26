@@ -106,6 +106,7 @@ function Navegador() {
         <Stack.Screen name="recordatorios" options={{ title: 'Recordatorios' }} />
         <Stack.Screen name="nuevo-recordatorio" options={{ title: 'Nuevo recordatorio' }} />
         <Stack.Screen name="contador" options={{ title: 'Contador de energía' }} />
+        <Stack.Screen name="nuevo-corte" options={{ title: 'Corte del mes' }} />
         <Stack.Screen name="nueva-lectura" options={{ title: 'Nueva lectura' }} />
       </Stack.Protected>
       <Stack.Protected guard={abierta && !hogar.data} redirectTo={destino}>

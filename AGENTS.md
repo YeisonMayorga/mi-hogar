@@ -79,12 +79,13 @@ App móvil Android de finanzas propias y compartidas del hogar, con control diar
 - El simulador (`src/lib/credito.ts`) no guarda datos: tarjetas con abono fijo a capital, los demás créditos con cuota fija.
 - `react-dom`, `react-native-worklets` y `react-native-gesture-handler` no se usan en `src/`, y `react-native-reanimated` sí (animaciones), pero todas están fijadas en `package.json`: sin eso, npm instala versiones incompatibles con el SDK y falla la instalación o el APK.
 - Diseño: colores, fuentes (Manrope), radios y sombras salen de `src/lib/tema.ts`; no escribas colores sueltos ni `fontWeight`. Usa los componentes de `src/components/` (`Pantalla` con `Encabezado`, `Tarjeta`, `Fila`, `Boton`, `graficas.tsx`). Para tocar, `Presionable` (animación y vibración). El contenido tiene un ancho máximo de 720 y las animaciones respetan el ajuste de reducir movimiento del celular.
+- Energía: un solo subcontador, el del hogar. Se toma la lectura cada día y en cada corte (`corte_energia`) se escribe el valor del kWh de ese mes, que no cambia los cortes anteriores. `contador.valor_kwh` solo estima el costo hasta el primer corte; no uses `costo_estimado` de `lectura_consumo`.
 - Las consultas y mutaciones pasan por `src/lib/consultas.ts`; los cálculos puros van en `src/lib/calculos.ts`.
 
 ## Base de datos
 - Diagramas en `docs/`, esquema en `supabase/migrations/`.
 - Usa las funciones `crear_hogar`, `unirse_a_hogar` y `registrar_gasto`; no insertes directamente en esas tablas.
-- Saldos en la vista `deuda_saldo`; consumo en la vista `lectura_consumo`.
+- Saldos en la vista `deuda_saldo`; consumo en las vistas `lectura_consumo` (por lectura) y `corte_consumo` (por corte).
 - Un push a `main` aplica las migraciones a producción: no edites migraciones ya aplicadas, crea una nueva y avísame antes de subirla.
 
 ## Seguridad

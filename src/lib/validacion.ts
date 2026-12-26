@@ -121,6 +121,14 @@ export const esquemaContador = z.object({
   valorKwh: decimal('Escribe el valor, por ejemplo 812,50'),
 });
 
+export const esquemaCorte = z.object({
+  fecha,
+  valorKwh: decimal('Escribe el valor, por ejemplo 850,50').refine(
+    (valor) => Number(valor.replace(',', '.')) > 0,
+    'Debe ser mayor que cero',
+  ),
+});
+
 export const esquemaLectura = z.object({
   valor: decimal('Escribe la lectura del contador'),
   fecha,

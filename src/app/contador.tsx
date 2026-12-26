@@ -53,11 +53,12 @@ function FormularioContador({ hogarId, contador }: { hogarId: string; contador?:
       <CampoTexto
         control={control}
         nombre="valorKwh"
-        etiqueta="Valor del kWh en pesos"
+        etiqueta="Valor aproximado del kWh en pesos"
         keyboardType="decimal-pad"
       />
       <Nota>
-        Está en tu factura de energía. Si lo cambias, también se recalculan los costos anteriores.
+        Solo sirve para estimar el costo hasta tu primer corte. En cada corte escribes el valor real
+        de ese mes.
       </Nota>
       <Boton
         titulo="Guardar"
@@ -73,7 +74,7 @@ function FormularioContador({ hogarId, contador }: { hogarId: string; contador?:
           onPress={() =>
             confirmar(
               '¿Borrar el contador?',
-              'Se borrarán todas sus lecturas para todo el hogar.',
+              'Se borrarán todas sus lecturas y cortes para todo el hogar.',
               'Borrar',
               async () => {
                 await eliminar.mutateAsync(contador.id);

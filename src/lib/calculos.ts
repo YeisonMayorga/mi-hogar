@@ -1,5 +1,14 @@
 import { aFechaIso, proximasFechas, sumarDias, sumarMeses } from './fechas';
-import type { Activo, Cuota, Deuda, Frecuencia, Miembro, Movimiento, TipoReparto } from './tipos';
+import type {
+  Activo,
+  Cuota,
+  Deuda,
+  Frecuencia,
+  Lectura,
+  Miembro,
+  Movimiento,
+  TipoReparto,
+} from './tipos';
 
 export function balance(movimientos: Pick<Movimiento, 'tipo' | 'monto'>[]) {
   let ingresos = 0;
@@ -112,6 +121,23 @@ export function errorDeReparto(
     }
   }
   return null;
+}
+
+// Recibe las lecturas de la más reciente a la más antigua.
+// Hace la misma cuenta que la vista corte_consumo, para mostrarla antes de guardar.
+export function consumoEntre<L extends Pick<Lectura, 'fecha' | 'valor'>>(
+  lecturas: L[],
+  corteAnterior: string | undefined,
+  hasta: string,
+) {
+  const final = lecturas.find(({ fecha }) => fecha <= hasta);
+  if (!final) return null;
+  const inicial =
+    (corteAnterior && lecturas.find(({ fecha }) => fecha <= corteAnterior)) ||
+    lecturas[lecturas.length - 1];
+  // En centésimas, para no arrastrar errores de decimales
+  const consumo = (Math.round(final.valor * 100) - Math.round(inicial.valor * 100)) / 100;
+  return { inicial, final, consumo };
 }
 
 const AVISOS_POR_FRECUENCIA: Record<Frecuencia, number> = {

@@ -99,6 +99,13 @@ class Lectura {
   valor : decimal
   +consumo() : decimal
 }
+class CorteEnergia {
+  id : uuid
+  fecha : date
+  valorKwh : decimal
+  +consumo() : decimal
+  +costo() : decimal
+}
 
 Perfil "1" -- "0..*" Miembro
 Hogar "1" *-- "1..*" Miembro
@@ -124,4 +131,5 @@ Cuota "0..1" -- "0..*" Recordatorio
 
 Hogar "1" *-- "0..*" Contador
 Contador "1" *-- "0..*" Lectura
+Contador "1" *-- "0..*" CorteEnergia
 @enduml
