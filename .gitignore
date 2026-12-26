@@ -42,3 +42,6 @@ yarn-error.*
 
 # variables de entorno
 .env
+
+# clave privada de Firebase para enviar avisos
+*firebase-adminsdk*.json

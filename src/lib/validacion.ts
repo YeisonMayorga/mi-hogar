@@ -79,9 +79,12 @@ export const esquemaMeta = z.object({
 
 export const esquemaMontoFecha = z.object({ monto, fecha });
 
+const aporte = z.enum(['UNO', 'TODOS']);
+
 export const esquemaGasto = z.object({
   descripcion: texto('Escribe en qué se gastó'),
   monto,
+  aporte,
   pagadoPor: z.string().min(1, 'Elige quién pagó'),
   fecha,
 });
@@ -94,7 +97,7 @@ export const esquemaFijo = z.object({
   desde: fecha,
 });
 
-export const esquemaPagoFijo = z.object({ monto, pagadoPor: z.string(), fecha });
+export const esquemaPagoFijo = z.object({ monto, aporte, pagadoPor: z.string(), fecha });
 
 export const esquemaCompra = z.object({ descripcion: texto('Escribe qué hay que comprar') });
 

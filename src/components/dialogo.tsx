@@ -1,6 +1,5 @@
 import { useEffect, useState, useSyncExternalStore } from 'react';
-import { Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
-import Animated, { ZoomIn } from 'react-native-reanimated';
+import { StyleSheet, Text, View } from 'react-native';
 
 import { Boton } from '@/components/boton';
 import { BotonTexto } from '@/components/boton-texto';
@@ -11,9 +10,10 @@ import {
   type DatosDialogo,
 } from '@/components/confirmar';
 import { Icono } from '@/components/icono';
+import { Ventana } from '@/components/ventana';
 import { useBloqueo } from '@/lib/bloqueo';
 import { mensajeError } from '@/lib/errores';
-import { colores, fuentes, radios, sombras } from '@/lib/tema';
+import { colores, fuentes } from '@/lib/tema';
 
 export function Dialogo() {
   const dialogo = useSyncExternalStore(alCambiarDialogo, dialogoActual);
@@ -24,10 +24,10 @@ export function Dialogo() {
     if (bloqueada) cerrarDialogo();
   }, [bloqueada]);
 
-  return dialogo && <Ventana key={dialogo.titulo} dialogo={dialogo} />;
+  return dialogo && <Pregunta key={dialogo.titulo} dialogo={dialogo} />;
 }
 
-function Ventana({ dialogo }: { dialogo: DatosDialogo }) {
+function Pregunta({ dialogo }: { dialogo: DatosDialogo }) {
   const { titulo, detalle, icono, peligro, accion, alConfirmar } = dialogo;
   const [cargando, setCargando] = useState(false);
   const [error, setError] = useState<string>();
@@ -54,75 +54,32 @@ function Ventana({ dialogo }: { dialogo: DatosDialogo }) {
   }
 
   return (
-    <Modal
-      visible
-      transparent
-      statusBarTranslucent
-      navigationBarTranslucent
-      animationType="fade"
-      onRequestClose={cancelar}
-    >
-      <View style={styles.telon}>
-        <Pressable accessible={false} onPress={cancelar} style={StyleSheet.absoluteFill} />
-        <Animated.View
-          accessibilityViewIsModal
-          entering={ZoomIn.duration(220)}
-          style={styles.ventana}
-        >
-          <ScrollView contentContainerStyle={styles.contenido} style={styles.desplazable}>
-            <View style={[styles.circulo, peligro && styles.circuloPeligro]}>
-              <Icono
-                nombre={icono}
-                tamano={30}
-                color={peligro ? colores.negativo : colores.primario}
-              />
-            </View>
-            <Text accessibilityRole="header" style={styles.titulo}>
-              {titulo}
-            </Text>
-            <Text style={styles.detalle}>{detalle}</Text>
-            {error && (
-              <Text accessibilityLiveRegion="polite" style={styles.error}>
-                {error}
-              </Text>
-            )}
-            <View style={styles.botones}>
-              <Boton titulo={accion} peligro={peligro} cargando={cargando} onPress={aceptar} />
-              {alConfirmar && <BotonTexto titulo="Cancelar" plano onPress={cancelar} />}
-            </View>
-          </ScrollView>
-        </Animated.View>
+    <Ventana onCerrar={cancelar}>
+      <View style={[styles.circulo, peligro && styles.circuloPeligro]}>
+        <Icono
+          nombre={icono}
+          tamano={30}
+          color={peligro ? colores.negativo : colores.primario}
+        />
       </View>
-    </Modal>
+      <Text accessibilityRole="header" style={styles.titulo}>
+        {titulo}
+      </Text>
+      <Text style={styles.detalle}>{detalle}</Text>
+      {error && (
+        <Text accessibilityLiveRegion="polite" style={styles.error}>
+          {error}
+        </Text>
+      )}
+      <View style={styles.botones}>
+        <Boton titulo={accion} peligro={peligro} cargando={cargando} onPress={aceptar} />
+        {alConfirmar && <BotonTexto titulo="Cancelar" plano onPress={cancelar} />}
+      </View>
+    </Ventana>
   );
 }
 
 const styles = StyleSheet.create({
-  telon: {
-    flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-    padding: 24,
-    backgroundColor: colores.telon,
-  },
-  ventana: {
-    width: '100%',
-    maxWidth: 380,
-    maxHeight: '88%',
-    borderRadius: radios.tarjeta,
-    backgroundColor: colores.superficie,
-    boxShadow: sombras.tarjeta,
-  },
-  desplazable: {
-    flexGrow: 0,
-  },
-  contenido: {
-    alignItems: 'center',
-    gap: 10,
-    paddingTop: 26,
-    paddingHorizontal: 22,
-    paddingBottom: 14,
-  },
   circulo: {
     width: 64,
     height: 64,

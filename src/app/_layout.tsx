@@ -124,6 +124,7 @@ function Navegador() {
       <Stack.Protected guard={abierta} redirectTo={destino}>
         <Stack.Screen name="ajustes" options={{ title: 'Ajustes' }} />
         <Stack.Screen name="perfil" options={{ title: 'Mi perfil' }} />
+        <Stack.Screen name="sonidos" options={{ title: 'Sonido de los avisos' }} />
         <Stack.Screen name="pin" options={{ headerShown: false }} />
       </Stack.Protected>
       <Stack.Protected guard={!!sesion && bloqueo.bloqueada} redirectTo={destino}>

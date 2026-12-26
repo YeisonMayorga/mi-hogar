@@ -144,14 +144,14 @@ function Detalle({ propios, hogar }: { propios: Movimiento[]; hogar: MovimientoH
 
 // Los gastos del hogar se borran desde Hogar; aquí se abre su deuda o el historial
 function filaDelHogar(gasto: MovimientoHogar) {
-  const { id, descripcion, fecha, total, mi_parte, pague_yo, deuda_id, pendiente, te_deben } =
-    gasto;
+  const { id, descripcion, fecha, total, mi_parte, pague_yo, saldado } = gasto;
+  const { deuda_id, pendiente, te_deben } = gasto;
   const detalle = [
     `${formatoFecha(fecha)} · Hogar`,
     `Tu parte de ${formatoPesos(total)}`,
     pendiente > 0 && `Pendiente de pago: ${formatoPesos(pendiente)}`,
     te_deben > 0 && `Te deben: ${formatoPesos(te_deben)}`,
-    !pague_yo && pendiente === 0 && 'Pagado',
+    saldado ? 'Pagado entre todos' : !pague_yo && pendiente === 0 && 'Pagado',
   ]
     .filter(Boolean)
     .join('\n');

@@ -12,6 +12,20 @@ import type {
   TipoReparto,
 } from './tipos';
 
+// Semanas de lunes a domingo; los espacios vacíos son días de otro mes
+export function semanasDelMes(mes: Date): (string | null)[][] {
+  const dias = new Date(mes.getFullYear(), mes.getMonth() + 1, 0).getDate();
+  const antes = (new Date(mes.getFullYear(), mes.getMonth(), 1).getDay() + 6) % 7;
+  return Array.from({ length: Math.ceil((antes + dias) / 7) }, (_, semana) =>
+    Array.from({ length: 7 }, (_celda, posicion) => {
+      const dia = semana * 7 + posicion - antes + 1;
+      return dia >= 1 && dia <= dias
+        ? aFechaIso(new Date(mes.getFullYear(), mes.getMonth(), dia))
+        : null;
+    }),
+  );
+}
+
 export function balance(movimientos: Pick<Movimiento, 'tipo' | 'monto'>[]) {
   let ingresos = 0;
   let egresos = 0;

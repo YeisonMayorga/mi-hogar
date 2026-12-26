@@ -1,8 +1,9 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useLocalSearchParams } from 'expo-router';
-import { useForm } from 'react-hook-form';
+import { useForm, useWatch } from 'react-hook-form';
 
 import { Boton } from '@/components/boton';
+import { CampoAporte } from '@/components/campo-aporte';
 import { CampoFecha } from '@/components/campo-fecha';
 import { CampoMonto } from '@/components/campo-monto';
 import { CampoTexto } from '@/components/campo-texto';
@@ -29,7 +30,13 @@ export default function NuevoGasto() {
   return data ? <FormularioGasto {...data} /> : null;
 }
 
-type Valores = { descripcion: string; monto: string; pagadoPor: string; fecha: string };
+type Valores = {
+  descripcion: string;
+  monto: string;
+  aporte: 'UNO' | 'TODOS';
+  pagadoPor: string;
+  fecha: string;
+};
 
 function FormularioGasto({ hogar, miembros }: DatosHogar) {
   const volver = useVolver();
@@ -42,11 +49,13 @@ function FormularioGasto({ hogar, miembros }: DatosHogar) {
     defaultValues: {
       descripcion,
       monto: '',
+      aporte: 'UNO',
       pagadoPor: miembros.find((m) => m.perfil_id === usuarioId)?.id ?? '',
       fecha: hoy(),
     },
   });
-  const guardar = useAccion(({ descripcion, monto, pagadoPor, fecha }: Valores) =>
+  const saldado = useWatch({ control, name: 'aporte' }) === 'TODOS';
+  const guardar = useAccion(({ descripcion, monto, aporte, pagadoPor, fecha }: Valores) =>
     datos(
       supabase.rpc('registrar_gasto', {
         p_hogar: hogar.id,
@@ -54,6 +63,7 @@ function FormularioGasto({ hogar, miembros }: DatosHogar) {
         p_monto: Number(monto),
         p_pagado_por: pagadoPor,
         p_fecha: fecha,
+        p_saldado: aporte === 'TODOS',
       }),
     ),
   );
@@ -62,14 +72,18 @@ function FormularioGasto({ hogar, miembros }: DatosHogar) {
     <PantallaFormulario error={guardar.error ? mensajeError(guardar.error) : undefined}>
       <CampoTexto control={control} nombre="descripcion" etiqueta="¿En qué se gastó?" />
       <CampoMonto control={control} nombre="monto" etiqueta="Monto total" />
-      <CampoOpciones
-        control={control}
-        nombre="pagadoPor"
-        etiqueta="¿Quién pagó?"
-        opciones={miembros.map((m) => ({ valor: m.id, texto: nombreDe(m.perfil_id) }))}
-      />
+      {miembros.length > 1 && <CampoAporte control={control} nombre="aporte" />}
+      {!saldado && (
+        <CampoOpciones
+          control={control}
+          nombre="pagadoPor"
+          etiqueta="¿Quién pagó?"
+          opciones={miembros.map((m) => ({ valor: m.id, texto: nombreDe(m.perfil_id) }))}
+        />
+      )}
       <CampoFecha control={control} nombre="fecha" etiqueta="Fecha" />
       <Nota>Reparto: {NOMBRE_REPARTO[hogar.tipo_reparto].toLowerCase()}. La parte de cada uno aparece en sus finanzas.</Nota>
+      {saldado && <Nota>Queda pagado: nadie le debe nada a nadie.</Nota>}
       <Boton
         titulo="Guardar"
         icono="check"

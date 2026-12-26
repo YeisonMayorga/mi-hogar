@@ -1,8 +1,9 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useLocalSearchParams } from 'expo-router';
-import { useForm } from 'react-hook-form';
+import { useForm, useWatch } from 'react-hook-form';
 
 import { Boton } from '@/components/boton';
+import { CampoAporte } from '@/components/campo-aporte';
 import { CampoFecha } from '@/components/campo-fecha';
 import { CampoMonto } from '@/components/campo-monto';
 import { CampoOpciones } from '@/components/opciones';
@@ -24,7 +25,7 @@ export default function PagarFijo() {
   return fijo && datosHogar ? <FormularioPago fijo={fijo} mes={mes} {...datosHogar} /> : null;
 }
 
-type Valores = { monto: string; pagadoPor: string; fecha: string };
+type Valores = { monto: string; aporte: 'UNO' | 'TODOS'; pagadoPor: string; fecha: string };
 type Props = { fijo: Fijo; mes: string; hogar: Hogar; miembros: Miembro[] };
 
 function FormularioPago({ fijo, mes, hogar, miembros }: Props) {
@@ -35,11 +36,13 @@ function FormularioPago({ fijo, mes, hogar, miembros }: Props) {
     resolver: zodResolver(esquemaPagoFijo),
     defaultValues: {
       monto: String(fijo.monto),
+      aporte: 'UNO',
       pagadoPor: miembros.find((m) => m.perfil_id === usuarioId)?.id ?? '',
       fecha: hoy(),
     },
   });
-  const pagar = useAccion(({ monto, pagadoPor, fecha }: Valores) =>
+  const saldado = useWatch({ control, name: 'aporte' }) === 'TODOS';
+  const pagar = useAccion(({ monto, aporte, pagadoPor, fecha }: Valores) =>
     datos(
       supabase.rpc('pagar_gasto_fijo', {
         p_fijo: fijo.id,
@@ -47,6 +50,7 @@ function FormularioPago({ fijo, mes, hogar, miembros }: Props) {
         p_monto: Number(monto),
         p_fecha: fecha,
         p_pagado_por: fijo.hogar_id ? pagadoPor : null,
+        p_saldado: aporte === 'TODOS',
       }),
     ),
   );
@@ -57,7 +61,8 @@ function FormularioPago({ fijo, mes, hogar, miembros }: Props) {
         <Dato etiqueta="Mes" valor={nombreMes(deFechaIso(mes))} />
       </Tarjeta>
       <CampoMonto control={control} nombre="monto" etiqueta="Valor pagado" />
-      {fijo.hogar_id && (
+      {fijo.hogar_id && miembros.length > 1 && <CampoAporte control={control} nombre="aporte" />}
+      {fijo.hogar_id && !saldado && (
         <CampoOpciones
           control={control}
           nombre="pagadoPor"
@@ -71,6 +76,7 @@ function FormularioPago({ fijo, mes, hogar, miembros }: Props) {
           ? `Reparto: ${NOMBRE_REPARTO[hogar.tipo_reparto].toLowerCase()}. La parte de cada uno aparece en sus finanzas.`
           : 'Se registra como egreso en tus finanzas.'}
       </Nota>
+      {saldado && <Nota>Queda pagado: nadie le debe nada a nadie.</Nota>}
       <Boton
         titulo="Pagado"
         icono="check"

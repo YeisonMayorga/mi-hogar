@@ -1,6 +1,7 @@
 import type { Session } from '@supabase/supabase-js';
 import { createContext, use, useEffect, useState, type ReactNode } from 'react';
 
+import { olvidarDispositivo } from '@/lib/dispositivo';
 import { supabase } from '@/lib/supabase';
 
 type EstadoSesion = {
@@ -27,6 +28,7 @@ export async function conIngreso<T>(accion: () => Promise<T>) {
 
 // "local" cierra la sesión solo en este celular y funciona sin internet
 export async function cerrarSesion() {
+  await olvidarDispositivo();
   await supabase.auth.signOut({ scope: 'local' });
 }
 

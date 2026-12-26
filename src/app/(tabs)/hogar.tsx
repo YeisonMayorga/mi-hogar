@@ -1,6 +1,7 @@
 import { router } from 'expo-router';
 
 import { Acciones } from '@/components/acciones';
+import { AvisosDesactivados } from '@/components/avisos-desactivados';
 import { BotonTexto } from '@/components/boton-texto';
 import { Consulta } from '@/components/consulta';
 import { Encabezado, Indicador } from '@/components/encabezado';
@@ -70,6 +71,7 @@ export default function Hogar() {
       }
     >
       <Acciones acciones={ACCIONES} />
+      <AvisosDesactivados texto="Da permiso para enterarte cuando alguien registre un gasto del hogar." />
 
       <Tarjeta titulo="Cuentas con mi hogar" icono="groups" orden={1}>
         <Consulta consulta={deudas}>

@@ -26,13 +26,18 @@ export function ListaGastos({ gastos }: { gastos: Gasto[] }) {
     const miParte = gasto.parte_gasto.find((parte) => perfilDe(parte.miembro_id) === usuarioId);
     const detalle = [
       formatoFecha(gasto.fecha),
-      pagador === usuarioId ? 'Pagaste tú' : `Pagó ${nombreDe(pagador)}`,
+      gasto.saldado
+        ? 'Pagado entre todos'
+        : pagador === usuarioId
+          ? 'Pagaste tú'
+          : `Pagó ${nombreDe(pagador)}`,
       miParte ? `Tu parte: ${formatoPesos(miParte.monto)}` : 'No te corresponde parte',
     ].join('\n');
     return (
       <Fila
         key={gasto.id}
-        persona={nombreDe(pagador)}
+        icono={gasto.saldado ? 'groups' : undefined}
+        persona={gasto.saldado ? undefined : nombreDe(pagador)}
         titulo={gasto.descripcion}
         detalle={detalle}
         valor={formatoPesos(gasto.monto)}

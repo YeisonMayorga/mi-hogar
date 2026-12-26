@@ -41,6 +41,7 @@ export type MovimientoHogar = {
   deuda_id: string | null;
   pendiente: number;
   te_deben: number;
+  saldado: boolean;
 };
 
 export type Ambito = 'PERSONAL' | 'HOGAR';
@@ -79,6 +80,8 @@ export type Gasto = {
   descripcion: string;
   monto: number;
   fecha: string;
+  // Cada uno ya puso su parte: no hay deudas
+  saldado: boolean;
   parte_gasto: { miembro_id: string; monto: number }[];
 };
 

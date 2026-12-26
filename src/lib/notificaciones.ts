@@ -1,11 +1,20 @@
+import Constants from 'expo-constants';
 import * as Notifications from 'expo-notifications';
 
 import { avisosDe } from '@/lib/calculos';
+import { registrarDispositivo } from '@/lib/dispositivo';
+import { ErrorApp } from '@/lib/errores';
 import { aFechaIso, formatoFecha } from '@/lib/fechas';
+import { PREDETERMINADO, sonidoElegido, type Sonido } from '@/lib/sonidos';
 import type { Recordatorio } from '@/lib/tipos';
 
-const CANAL = 'recordatorios';
-const CANAL_ENERGIA = 'energia';
+const CANALES = {
+  recordatorios: 'Recordatorios de pago',
+  energia: 'Lectura diaria de energía',
+  hogar: 'Gastos del hogar',
+};
+type Canal = keyof typeof CANALES;
+
 // Android permite unas 500 alarmas por app; se deja margen
 const MAX_AVISOS = 200;
 
@@ -18,17 +27,37 @@ Notifications.setNotificationHandler({
   }),
 });
 
+// Android no deja cambiar el sonido de un canal ya creado: hay uno por cada sonido elegido
+const idDeCanal = (canal: Canal, sonido: Sonido) =>
+  sonido === PREDETERMINADO ? canal : `${canal}-${sonido}`;
+
+async function crearCanal(canal: Canal, sonido: Sonido) {
+  const id = idDeCanal(canal, sonido);
+  await Notifications.setNotificationChannelAsync(id, {
+    name: CANALES[canal],
+    // eslint-disable-next-line import/namespace -- existe, pero la regla no lo detecta
+    importance: Notifications.AndroidImportance.HIGH,
+    ...(sonido !== PREDETERMINADO && { sound: `${sonido}.wav` }),
+  });
+  return id;
+}
+
+async function borrarCanalesViejos(canal: Canal, actual: string) {
+  const existentes = await Notifications.getNotificationChannelsAsync();
+  for (const { id } of existentes) {
+    if (id !== actual && (id === canal || id.startsWith(`${canal}-`))) {
+      await Notifications.deleteNotificationChannelAsync(id);
+    }
+  }
+}
+
 export async function hayPermisoDeAvisos() {
   return (await Notifications.getPermissionsAsync()).granted;
 }
 
 export async function pedirPermisoDeAvisos() {
   // En Android 13 o superior el permiso solo se puede pedir si ya existe un canal
-  await Notifications.setNotificationChannelAsync(CANAL, {
-    name: 'Recordatorios de pago',
-    // eslint-disable-next-line import/namespace -- existe, pero la regla no lo detecta
-    importance: Notifications.AndroidImportance.HIGH,
-  });
+  await crearCanal('recordatorios', sonidoElegido());
   return (await Notifications.requestPermissionsAsync()).granted;
 }
 
@@ -40,12 +69,7 @@ function horaDeLectura() {
 }
 
 // Android lo repite cada día aunque no se abra la app
-async function programarLecturaDiaria() {
-  await Notifications.setNotificationChannelAsync(CANAL_ENERGIA, {
-    name: 'Lectura diaria de energía',
-    // eslint-disable-next-line import/namespace -- existe, pero la regla no lo detecta
-    importance: Notifications.AndroidImportance.HIGH,
-  });
+async function programarLecturaDiaria(channelId: string) {
   await Notifications.scheduleNotificationAsync({
     content: {
       title: 'Lectura de energía',
@@ -54,30 +78,41 @@ async function programarLecturaDiaria() {
     trigger: {
       type: Notifications.SchedulableTriggerInputTypes.DAILY,
       ...horaDeLectura(),
-      channelId: CANAL_ENERGIA,
+      channelId,
     },
   });
 }
 
 // Las sincronizaciones van una tras otra para no duplicar avisos
-let cola: Promise<unknown> = Promise.resolve();
-
-function enCola(tarea: () => Promise<void>) {
-  const resultado = cola.then(tarea);
-  cola = resultado.catch(() => {});
-  return resultado;
+function crearCola() {
+  let cola: Promise<unknown> = Promise.resolve();
+  return (tarea: () => Promise<void>) => {
+    const resultado = cola.then(tarea);
+    cola = resultado.catch(() => {});
+    return resultado;
+  };
 }
+
+const enCola = crearCola();
+// Aparte, porque usa internet y no debe demorar los avisos locales
+const enColaDeRed = crearCola();
 
 export function cancelarAvisos() {
   return enCola(() => Notifications.cancelAllScheduledNotificationsAsync());
 }
 
-export function programarAvisos(recordatorios: Recordatorio[], conContador: boolean) {
+export function programarAvisos(
+  recordatorios: Recordatorio[],
+  conContador: boolean,
+  sonido: Sonido,
+) {
   return enCola(async () => {
     await Notifications.cancelAllScheduledNotificationsAsync();
     if (!(await hayPermisoDeAvisos())) return;
 
-    if (conContador) await programarLecturaDiaria();
+    const canalEnergia = await crearCanal('energia', sonido);
+    const canalRecordatorios = await crearCanal('recordatorios', sonido);
+    if (conContador) await programarLecturaDiaria(canalEnergia);
 
     const ahora = new Date();
     const avisos = recordatorios
@@ -94,9 +129,36 @@ export function programarAvisos(recordatorios: Recordatorio[], conContador: bool
         trigger: {
           type: Notifications.SchedulableTriggerInputTypes.DATE,
           date: aviso,
-          channelId: CANAL,
+          channelId: canalRecordatorios,
         },
       });
     }
+    await borrarCanalesViejos('energia', canalEnergia);
+    await borrarCanalesViejos('recordatorios', canalRecordatorios);
+  });
+}
+
+// Permite que lleguen los avisos de gastos que registran otros miembros.
+// Falla en Expo Go y si la app se generó sin las credenciales de Firebase.
+export function recibirAvisosDelHogar(sonido: Sonido) {
+  return enColaDeRed(async () => {
+    const canal = await crearCanal('hogar', sonido);
+    const { data: token } = await Notifications.getExpoPushTokenAsync({
+      projectId: Constants.expoConfig?.extra?.eas?.projectId,
+    });
+    await registrarDispositivo(token, canal);
+    // Solo después: si llega un aviso para un canal borrado, Android no lo muestra
+    await borrarCanalesViejos('hogar', canal);
+  });
+}
+
+export async function enviarAvisoDePrueba(sonido: Sonido) {
+  if (!(await pedirPermisoDeAvisos())) {
+    throw new ErrorApp('Primero permite los avisos de Mi Hogar en los ajustes del celular.');
+  }
+  const channelId = await crearCanal('recordatorios', sonido);
+  await Notifications.scheduleNotificationAsync({
+    content: { title: 'Mi Hogar', body: 'Así se verán y sonarán tus avisos.' },
+    trigger: { channelId },
   });
 }

@@ -1,11 +1,12 @@
-import { DateTimePickerAndroid } from '@react-native-community/datetimepicker';
+import { useState } from 'react';
 import { Controller, type Control, type FieldValues, type Path } from 'react-hook-form';
-import { StyleSheet, Text } from 'react-native';
+import { Keyboard, StyleSheet, Text } from 'react-native';
 
+import { Calendario } from '@/components/calendario';
 import { Campo, estilosEntrada } from '@/components/campo';
 import { Icono } from '@/components/icono';
 import { Presionable } from '@/components/presionable';
-import { aFechaIso, deFechaIso, formatoFecha } from '@/lib/fechas';
+import { formatoFecha } from '@/lib/fechas';
 
 type Props<T extends FieldValues> = {
   control: Control<T>;
@@ -22,6 +23,7 @@ export function CampoFecha<T extends FieldValues>({
   minima,
   maxima,
 }: Props<T>) {
+  const [abierto, setAbierto] = useState(false);
   return (
     <Controller
       control={control}
@@ -35,15 +37,10 @@ export function CampoFecha<T extends FieldValues>({
               escala={0.98}
               accessibilityRole="button"
               accessibilityLabel={`${etiqueta}: ${texto}`}
-              onPress={() =>
-                DateTimePickerAndroid.open({
-                  mode: 'date',
-                  value: valor ? deFechaIso(valor) : new Date(),
-                  minimumDate: minima,
-                  maximumDate: maxima,
-                  onValueChange: (_evento, fecha) => field.onChange(aFechaIso(fecha)),
-                })
-              }
+              onPress={() => {
+                Keyboard.dismiss();
+                setAbierto(true);
+              }}
               style={[
                 estilosEntrada.caja,
                 styles.boton,
@@ -53,6 +50,18 @@ export function CampoFecha<T extends FieldValues>({
               <Icono nombre="event" />
               <Text style={estilosEntrada.texto}>{texto}</Text>
             </Presionable>
+            {abierto && (
+              <Calendario
+                valor={valor}
+                minima={minima}
+                maxima={maxima}
+                onCerrar={() => setAbierto(false)}
+                onElegir={(fecha) => {
+                  field.onChange(fecha);
+                  setAbierto(false);
+                }}
+              />
+            )}
           </Campo>
         );
       }}

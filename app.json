@@ -27,7 +27,6 @@
       "expo-sqlite",
       "expo-router",
       "expo-secure-store",
-      "@react-native-community/datetimepicker",
       "expo-font",
       [
         "expo-splash-screen",
@@ -36,7 +35,46 @@
           "image": "./assets/android-icon-foreground.png",
           "imageWidth": 180
         }
-      ]
+      ],
+      [
+        "expo-audio",
+        {
+          "microphonePermission": false,
+          "recordAudioAndroid": false,
+          "enableBackgroundPlayback": false
+        }
+      ],
+      [
+        "expo-notifications",
+        {
+          "icon": "./assets/icono-notificacion.png",
+          "largeIcon": "./assets/icon.png",
+          "color": "#1D4ED8",
+          "sounds": [
+            "./assets/sonidos/arcade.wav",
+            "./assets/sonidos/arpa.wav",
+            "./assets/sonidos/burbuja.wav",
+            "./assets/sonidos/cajita.wav",
+            "./assets/sonidos/campana.wav",
+            "./assets/sonidos/cristal.wav",
+            "./assets/sonidos/digital.wav",
+            "./assets/sonidos/flauta.wav",
+            "./assets/sonidos/gong.wav",
+            "./assets/sonidos/gota.wav",
+            "./assets/sonidos/grillo.wav",
+            "./assets/sonidos/guitarra.wav",
+            "./assets/sonidos/laser.wav",
+            "./assets/sonidos/magia.wav",
+            "./assets/sonidos/marimba.wav",
+            "./assets/sonidos/moneda.wav",
+            "./assets/sonidos/pajarito.wav",
+            "./assets/sonidos/piano.wav",
+            "./assets/sonidos/tambor.wav",
+            "./assets/sonidos/xilofono.wav"
+          ]
+        }
+      ],
+      "expo-asset"
     ],
     "experiments": {
       "typedRoutes": true
