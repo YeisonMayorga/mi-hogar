@@ -20,6 +20,7 @@ export const SONIDOS = {
   digital: { nombre: 'Digital', archivo: require('../../assets/sonidos/digital.wav') },
   magia: { nombre: 'Magia', archivo: require('../../assets/sonidos/magia.wav') },
   gong: { nombre: 'Gong', archivo: require('../../assets/sonidos/gong.wav') },
+  trompeta: { nombre: 'Trompeta', archivo: require('../../assets/sonidos/trompeta.wav') },
 } as const;
 
 export const PREDETERMINADO = 'predeterminado';

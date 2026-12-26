@@ -119,6 +119,18 @@ def magia():
     return secuencia([(i * 0.055, golpe(nota(n), 0.9, CAJITA) * (0.6 + i * 0.05)) for i, n in enumerate(notas)])
 
 
+def trompeta():
+    def soplo(n, segundos):
+        t = tiempo(segundos)
+        vibrato = 0.25 * np.sin(2 * np.pi * 5.5 * t) * np.minimum(t / 0.3, 1)
+        fase = 2 * np.pi * nota(n) * t + vibrato
+        # Los armónicos altos entran un poco después: así suena a metal soplado
+        onda = sum(np.sin(k * fase) * k**-0.8 * np.minimum(t / (0.012 * k), 1) for k in range(1, 9))
+        return onda * np.minimum(np.minimum(t / 0.015, (segundos - t) / 0.05), 1)
+
+    return secuencia([(0, soplo(67, 0.13)), (0.15, soplo(67, 0.13)), (0.3, soplo(72, 0.2)), (0.52, soplo(76, 0.8))])
+
+
 SONIDOS = {
     "gota": lambda: secuencia([(0, barrido(480, 1500, 0.09, 6, 2)), (0.17, barrido(620, 1900, 0.09, 6, 2))]),
     "campana": lambda: golpe(nota(76), 1.9, CAMPANA),
@@ -140,6 +152,7 @@ SONIDOS = {
     "digital": lambda: secuencia([(i * 0.12, barrido(f, f, 0.07)) for i, f in enumerate([1320, 1320, 1760])]),
     "magia": magia,
     "gong": lambda: golpe(nota(50), 2.4, [(1, 1, 1.5), (1.48, 0.7, 1.9), (2.09, 0.6, 2.3), (2.95, 0.5, 3), (4.2, 0.35, 4)], 0.012),
+    "trompeta": trompeta,
 }
 
 

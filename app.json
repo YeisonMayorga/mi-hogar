@@ -3,7 +3,7 @@
     "name": "Mi Hogar",
     "slug": "mi-hogar",
     "scheme": "mihogar",
-    "version": "1.3.0",
+    "version": "1.4.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
@@ -74,6 +74,7 @@
             "./assets/sonidos/pajarito.wav",
             "./assets/sonidos/piano.wav",
             "./assets/sonidos/tambor.wav",
+            "./assets/sonidos/trompeta.wav",
             "./assets/sonidos/xilofono.wav"
           ]
         }
@@ -87,9 +88,9 @@
       "eas": {
         "projectId": "757ded50-ab9e-4056-a9dd-9ef025013793"
       },
-      "novedades": "Mira tu dinero disponible, acumulado de un mes a otro, y con cuánto terminarías el mes.\n\nAgrega tus ingresos fijos y márcalos cuando los recibas.\n\nAntes de escribir cuánto dinero tienes, registra todo lo de hoy."
+      "novedades": "Nuevo sonido para tus avisos: Trompeta. Elígelo en Ajustes."
     },
-    "runtimeVersion": "1.2.0",
+    "runtimeVersion": "1.4.0",
     "updates": {
       "url": "https://u.expo.dev/757ded50-ab9e-4056-a9dd-9ef025013793",
       "checkAutomatically": "ON_ERROR_RECOVERY"
