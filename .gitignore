@@ -45,3 +45,6 @@ yarn-error.*
 
 # clave privada de Firebase para enviar avisos
 *firebase-adminsdk*.json
+
+# identificadores de Firebase; EAS lo recibe por .easignore
+google-services.json

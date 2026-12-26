@@ -1,5 +1,6 @@
 import { router, useLocalSearchParams } from 'expo-router';
 
+import { AvisosDesactivados } from '@/components/avisos-desactivados';
 import { Boton } from '@/components/boton';
 import { Consulta } from '@/components/consulta';
 import { Fila } from '@/components/fila';
@@ -25,6 +26,7 @@ export default function GastosFijos() {
         valor={ambito}
         onCambio={(nuevo) => router.setParams({ ambito: nuevo })}
       />
+      <AvisosDesactivados texto="Da permiso para avisarte un día antes y el día del pago." />
       <Boton
         titulo="Agregar gasto fijo"
         icono="add"
@@ -58,6 +60,7 @@ export default function GastosFijos() {
                   ))}
                 </Tarjeta>
               )}
+              <Nota>Te avisamos un día antes y el día del pago, a las 9:00 a. m.</Nota>
               <Nota>
                 {ambito === 'HOGAR'
                   ? 'Los ve y los puede pagar cualquier miembro. Al pagarlos se reparten como los demás gastos del hogar.'

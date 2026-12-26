@@ -4,6 +4,7 @@ import { useEffect } from 'react';
 import {
   queryClient,
   useContadores,
+  useFijos,
   useHogar,
   useRecordatorios,
   useUsuarioId,
@@ -29,6 +30,7 @@ export function useSonido() {
 export function useDatosDeLaCuenta() {
   const usuarioId = useUsuarioId();
   const { data: recordatorios } = useRecordatorios();
+  const { data: fijos } = useFijos();
   const { data: conPermiso } = usePermisoDeAvisos();
   const { data: sonido } = useSonido();
   const { data: datosHogar } = useHogar();
@@ -46,11 +48,12 @@ export function useDatosDeLaCuenta() {
   }, [usuarioId]);
 
   useEffect(() => {
-    if (!usuarioId || !recordatorios || !conPermiso || conContador === undefined || !sonido) return;
-    programarAvisos(recordatorios, conContador, sonido).catch((error) => {
+    if (!usuarioId || !conPermiso) return;
+    if (!recordatorios || !fijos || conContador === undefined || !sonido) return;
+    programarAvisos(recordatorios, fijos, conContador, sonido).catch((error) => {
       console.warn('No se pudieron programar los avisos', error);
     });
-  }, [usuarioId, recordatorios, conPermiso, conContador, sonido]);
+  }, [usuarioId, recordatorios, fijos, conPermiso, conContador, sonido]);
 
   useEffect(() => {
     if (!usuarioId || !conPermiso || !conHogar || !sonido) return;

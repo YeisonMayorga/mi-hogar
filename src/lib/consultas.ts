@@ -173,8 +173,10 @@ export function useGastos(hogarId: string | undefined) {
 
 // Los personales y los del hogar
 export function useFijos() {
+  const usuarioId = useUsuarioId();
   return useQuery({
-    queryKey: ['fijos'],
+    queryKey: ['fijos', usuarioId],
+    enabled: !!usuarioId,
     queryFn: () =>
       datos<Fijo[]>(
         supabase

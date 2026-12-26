@@ -77,7 +77,7 @@ App móvil Android de finanzas propias y compartidas del hogar, con control diar
 - Dinero en pesos colombianos enteros (`bigint`).
 - Los recordatorios se notifican con notificaciones locales, a las 9:00 a. m. Se reprograman al abrir la app (`src/lib/avisos.ts`). Si el hogar tiene contador, todos los días a las 7:00 p. m. de Colombia se avisa que falta la lectura.
 - Los gastos del hogar entran solos en las finanzas de cada miembro por la vista `movimiento_hogar`; no copies filas a `movimiento`. Quien pagó registra solo su parte; quien debe, su parte a medida que la abona, con la fecha del gasto. Lo pendiente se muestra, pero no suma. Los gastos anteriores a la vista no entran (`gasto_hogar.en_finanzas`).
-- Gastos fijos (`gasto_fijo`): mensuales, personales si `hogar_id` es nulo. Cada mes aparecen pendientes y se pagan con la función `pagar_gasto_fijo`, que crea el movimiento o el gasto del hogar. Borrar ese movimiento o gasto deja el mes pendiente de nuevo.
+- Gastos fijos (`gasto_fijo`): mensuales, personales si `hogar_id` es nulo. Cada mes aparecen pendientes y se pagan con la función `pagar_gasto_fijo`, que crea el movimiento o el gasto del hogar. Borrar ese movimiento o gasto deja el mes pendiente de nuevo. Avisan con notificaciones locales a las 9:00 a. m., un día antes y el día del pago.
 - Un gasto con `saldado` no crea deudas: cada uno ya puso su parte.
 - Avisos de gastos a los demás miembros: `registrar_gasto` llama a `private.avisar_gasto`, que envía con `pg_net` al servicio de Expo. Cada celular se registra en `dispositivo` al abrir la app. Necesita el APK (no sirve en Expo Go) y las credenciales de Firebase.
 - Sonidos de los avisos: `assets/sonidos/`, hechos con `scripts/generar-sonidos.py`. Para agregar uno hay que ponerlo también en `src/lib/sonidos.ts` y en `app.json`, y generar el APK. Android fija el sonido por canal, así que hay un canal por sonido.
@@ -96,5 +96,6 @@ App móvil Android de finanzas propias y compartidas del hogar, con control diar
 - Un push a `main` aplica las migraciones a producción: no edites migraciones ya aplicadas, crea una nueva y avísame antes de subirla.
 
 ## Seguridad
+- El repositorio es público. `google-services.json` está en `.gitignore` y llega a EAS por `.easignore`, que reemplaza a `.gitignore` al generar el APK: lo que agregues a uno, agrégalo al otro.
 - Claves en `.env` con prefijo `EXPO_PUBLIC_`; agrega `.env` a `.gitignore` antes de crearlo.
 - En la app solo va la clave publicable de Supabase, nunca la `service_role` ni la clave de la base de datos.

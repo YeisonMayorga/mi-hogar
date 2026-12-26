@@ -1,15 +1,16 @@
 import Constants from 'expo-constants';
 import * as Notifications from 'expo-notifications';
 
-import { avisosDe } from '@/lib/calculos';
+import { avisosDe, avisosDeFijos } from '@/lib/calculos';
 import { registrarDispositivo } from '@/lib/dispositivo';
+import { formatoPesos } from '@/lib/dinero';
 import { ErrorApp } from '@/lib/errores';
 import { aFechaIso, formatoFecha } from '@/lib/fechas';
 import { PREDETERMINADO, sonidoElegido, type Sonido } from '@/lib/sonidos';
-import type { Recordatorio } from '@/lib/tipos';
+import type { Fijo, Recordatorio } from '@/lib/tipos';
 
 const CANALES = {
-  recordatorios: 'Recordatorios de pago',
+  recordatorios: 'Recordatorios y gastos fijos',
   energia: 'Lectura diaria de energía',
   hogar: 'Gastos del hogar',
 };
@@ -103,6 +104,7 @@ export function cancelarAvisos() {
 
 export function programarAvisos(
   recordatorios: Recordatorio[],
+  fijos: Fijo[],
   conContador: boolean,
   sonido: Sonido,
 ) {
@@ -115,17 +117,27 @@ export function programarAvisos(
     if (conContador) await programarLecturaDiaria(canalEnergia);
 
     const ahora = new Date();
-    const avisos = recordatorios
+    const deRecordatorios = recordatorios
       .filter((recordatorio) => recordatorio.activo)
       .flatMap((recordatorio) =>
-        avisosDe(recordatorio, ahora).map((aviso) => ({ ...aviso, titulo: recordatorio.titulo })),
-      )
+        avisosDe(recordatorio, ahora).map(({ aviso, pago }) => ({
+          aviso,
+          title: recordatorio.titulo,
+          body: `Fecha de pago: ${formatoFecha(aFechaIso(pago))}`,
+        })),
+      );
+    const deFijos = avisosDeFijos(fijos, ahora).map(({ fijo, esHoy, aviso }) => ({
+      aviso,
+      title: `${esHoy ? 'Hoy' : 'Mañana'} vence: ${fijo.nombre}`,
+      body: `${formatoPesos(fijo.monto)}. ${fijo.hogar_id ? 'Gasto fijo del hogar' : 'Gasto fijo personal'}.`,
+    }));
+    const avisos = [...deRecordatorios, ...deFijos]
       .sort((a, b) => a.aviso.getTime() - b.aviso.getTime())
       .slice(0, MAX_AVISOS);
 
-    for (const { titulo, pago, aviso } of avisos) {
+    for (const { aviso, title, body } of avisos) {
       await Notifications.scheduleNotificationAsync({
-        content: { title: titulo, body: `Fecha de pago: ${formatoFecha(aFechaIso(pago))}` },
+        content: { title, body },
         trigger: {
           type: Notifications.SchedulableTriggerInputTypes.DATE,
           date: aviso,

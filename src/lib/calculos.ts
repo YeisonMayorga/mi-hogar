@@ -108,6 +108,12 @@ export function balanceGeneral(
 
 export type FijoPendiente = { fijo: Fijo; mes: string; vence: string };
 
+// En los meses cortos, el día 31 pasa al último día
+function vencimiento(fijo: Pick<Fijo, 'dia'>, mes: Date) {
+  const ultimoDia = new Date(mes.getFullYear(), mes.getMonth() + 1, 0).getDate();
+  return new Date(mes.getFullYear(), mes.getMonth(), Math.min(fijo.dia, ultimoDia));
+}
+
 // Todos los meses sin pagar hasta el actual, del más antiguo al más reciente
 export function fijosPendientes(fijos: Fijo[], ahora: Date): FijoPendiente[] {
   const pendientes: FijoPendiente[] = [];
@@ -115,13 +121,37 @@ export function fijosPendientes(fijos: Fijo[], ahora: Date): FijoPendiente[] {
     const pagados = new Set(fijo.pago_fijo.map(({ mes }) => mes));
     for (let mes = deFechaIso(fijo.desde); mes <= ahora; mes = sumarMeses(mes, 1)) {
       if (pagados.has(aFechaIso(mes))) continue;
-      // En los meses cortos, el día 31 pasa al último día
-      const ultimoDia = new Date(mes.getFullYear(), mes.getMonth() + 1, 0).getDate();
-      const vence = new Date(mes.getFullYear(), mes.getMonth(), Math.min(fijo.dia, ultimoDia));
-      pendientes.push({ fijo, mes: aFechaIso(mes), vence: aFechaIso(vence) });
+      pendientes.push({
+        fijo,
+        mes: aFechaIso(mes),
+        vence: aFechaIso(vencimiento(fijo, mes)),
+      });
     }
   }
   return pendientes.sort((a, b) => a.vence.localeCompare(b.vence));
+}
+
+const MESES_CON_AVISO = 6;
+
+// A las 9:00 a. m. del día anterior y del día del pago, solo de los meses sin pagar
+export function avisosDeFijos(fijos: Fijo[], ahora: Date) {
+  return fijos.flatMap((fijo) => {
+    const pagados = new Set(fijo.pago_fijo.map(({ mes }) => mes));
+    return Array.from(
+      { length: MESES_CON_AVISO },
+      (_, i) => new Date(ahora.getFullYear(), ahora.getMonth() + i, 1),
+    )
+      .filter((mes) => aFechaIso(mes) >= fijo.desde && !pagados.has(aFechaIso(mes)))
+      .flatMap((mes) => {
+        const pago = vencimiento(fijo, mes);
+        pago.setHours(9);
+        return [
+          { fijo, esHoy: false, aviso: sumarDias(pago, -1) },
+          { fijo, esHoy: true, aviso: pago },
+        ];
+      })
+      .filter(({ aviso }) => aviso > ahora);
+  });
 }
 
 // Divide en cuotas mensuales; la última recoge los pesos que sobran

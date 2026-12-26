@@ -15,6 +15,7 @@ import { mensajeError } from '@/lib/errores';
 import { aFechaIso, nombreMes } from '@/lib/fechas';
 import { iconoDeCategoria } from '@/lib/iconos';
 import { CATEGORIAS } from '@/lib/listas';
+import { pedirPermisoDeAvisos } from '@/lib/notificaciones';
 import { supabase } from '@/lib/supabase';
 import type { Ambito, Fijo } from '@/lib/tipos';
 import { esquemaFijo } from '@/lib/validacion';
@@ -46,18 +47,19 @@ function FormularioFijo({ fijo, hogarId }: { fijo?: Fijo; hogarId: string | null
       desde: fijo?.desde ?? aFechaIso(meses[0]),
     },
   });
-  const guardar = useAccion(({ nombre, categoria, monto, dia, desde }: Valores) => {
+  const guardar = useAccion(async ({ nombre, categoria, monto, dia, desde }: Valores) => {
     const fila = {
       nombre,
       categoria: hogarId ? null : categoria,
       monto: Number(monto),
       dia: Number(dia),
     };
-    return datos(
+    await datos(
       fijo
         ? supabase.from('gasto_fijo').update(fila).eq('id', fijo.id)
         : supabase.from('gasto_fijo').insert({ ...fila, hogar_id: hogarId, desde }),
     );
+    await pedirPermisoDeAvisos().catch(() => false);
   });
   const eliminar = useAccion((id: string) =>
     borrar('gasto_fijo', id, 'Este gasto fijo ya no existe.'),
