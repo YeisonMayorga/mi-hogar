@@ -62,6 +62,18 @@ class ParteGasto {
   id : uuid
   monto : bigint
 }
+class GastoFijo {
+  id : uuid
+  nombre : string
+  categoria : string
+  monto : bigint
+  dia : int
+  desde : date
+}
+class PagoFijo {
+  id : uuid
+  mes : date
+}
 class CompraPendiente {
   id : uuid
   descripcion : string
@@ -123,6 +135,11 @@ Miembro "1" -- "0..*" GastoHogar : paga
 GastoHogar "1" *-- "1..*" ParteGasto
 Miembro "1" -- "0..*" ParteGasto : le corresponde
 
+Hogar "0..1" *-- "0..*" GastoFijo
+Perfil "1" -- "0..*" GastoFijo : crea
+GastoFijo "1" *-- "0..*" PagoFijo
+PagoFijo "0..1" -- "0..1" Movimiento : registra
+PagoFijo "0..1" -- "0..1" GastoHogar : registra
 Hogar "1" *-- "0..*" CompraPendiente
 Perfil "0..1" -- "0..*" CompraPendiente : compró
 

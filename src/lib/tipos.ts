@@ -24,6 +24,8 @@ export type Movimiento = {
   id: string;
   tipo: TipoMovimiento;
   categoria: string;
+  // Solo la tienen los pagos de gastos fijos
+  descripcion: string | null;
   monto: number;
   fecha: string;
 };
@@ -39,6 +41,20 @@ export type MovimientoHogar = {
   deuda_id: string | null;
   pendiente: number;
   te_deben: number;
+};
+
+export type Ambito = 'PERSONAL' | 'HOGAR';
+
+// Las fechas de los meses siempre llevan el día 1
+export type Fijo = {
+  id: string;
+  hogar_id: string | null;
+  nombre: string;
+  categoria: string | null;
+  monto: number;
+  dia: number;
+  desde: string;
+  pago_fijo: { mes: string }[];
 };
 
 export type Compra = {

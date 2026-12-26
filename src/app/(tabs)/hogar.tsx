@@ -22,6 +22,11 @@ const ACCIONES = [
     icono: 'shopping-cart',
     onPress: () => router.push('/compras'),
   },
+  {
+    titulo: 'Gastos fijos',
+    icono: 'event-repeat',
+    onPress: () => router.push({ pathname: '/fijos', params: { ambito: 'HOGAR' } }),
+  },
   { titulo: 'Movimientos', icono: 'receipt-long', onPress: () => router.push('/gastos') },
   { titulo: 'Energía', icono: 'bolt', onPress: () => router.push('/energia') },
   { titulo: 'Miembros e invitar', icono: 'group-add', onPress: () => router.push('/miembros') },

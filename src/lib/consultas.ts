@@ -13,6 +13,7 @@ import type {
   Corte,
   Cuota,
   Deuda,
+  Fijo,
   Gasto,
   Hogar,
   Lectura,
@@ -166,6 +167,21 @@ export function useGastos(hogarId: string | undefined) {
           .order('fecha', { ascending: false })
           .order('creado_en', { ascending: false })
           .limit(LIMITE_GASTOS),
+      ),
+  });
+}
+
+// Los personales y los del hogar
+export function useFijos() {
+  return useQuery({
+    queryKey: ['fijos'],
+    queryFn: () =>
+      datos<Fijo[]>(
+        supabase
+          .from('gasto_fijo')
+          .select('id, hogar_id, nombre, categoria, monto, dia, desde, pago_fijo(mes)')
+          .order('dia')
+          .order('nombre'),
       ),
   });
 }

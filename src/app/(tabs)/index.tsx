@@ -4,11 +4,13 @@ import { Acciones } from '@/components/acciones';
 import { BotonTexto } from '@/components/boton-texto';
 import { Consulta } from '@/components/consulta';
 import { BotonRedondo, Encabezado, Indicador } from '@/components/encabezado';
+import { FijosPendientes } from '@/components/fijos-pendientes';
 import { Fila } from '@/components/fila';
 import { Pantalla } from '@/components/pantalla';
 import { Tarjeta, Vacio } from '@/components/tarjeta';
-import { balance, egresosDelHogar } from '@/lib/calculos';
+import { balance, egresosDelHogar, fijosPendientes } from '@/lib/calculos';
 import {
+  useFijos,
   useHogar,
   useMovimientos,
   useMovimientosHogar,
@@ -45,6 +47,7 @@ export default function Inicio() {
   const movimientos = useMovimientos(ahora);
   const delHogar = useMovimientosHogar(ahora);
   const recordatorios = useRecordatorios();
+  const porPagar = fijosPendientes(useFijos().data ?? [], ahora);
   const { data: perfiles } = usePerfiles();
 
   const nombre = perfiles
@@ -99,7 +102,13 @@ export default function Inicio() {
         </Tarjeta>
       )}
 
-      <Tarjeta titulo="Próximos pagos" icono="event" orden={1}>
+      {porPagar.length > 0 && (
+        <Tarjeta titulo="Gastos fijos por pagar" icono="event-repeat" orden={1}>
+          <FijosPendientes pendientes={porPagar} />
+        </Tarjeta>
+      )}
+
+      <Tarjeta titulo="Próximos pagos" icono="event" orden={2}>
         <Consulta consulta={recordatorios}>
           {(lista) => {
             const proximos = lista

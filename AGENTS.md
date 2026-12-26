@@ -60,7 +60,7 @@ App móvil Android de finanzas propias y compartidas del hogar, con control diar
 - GitHub para control de versiones
 
 ## Estado actual
-- Hecho: proyecto en blanco, repo en GitHub, diagramas UML, base de datos, conexión a Supabase (`src/lib/supabase.ts`), EAS configurado para generar el APK (perfil `preview`), navegación con Expo Router, registro e inicio de sesión con Supabase (`src/lib/sesion.tsx`), PIN y huella (`src/lib/bloqueo.tsx`), y las pantallas de hogar, reparto, finanzas propias, metas, gastos compartidos, deudas, energía, recordatorios, balance general y simulador de créditos.
+- Hecho: proyecto en blanco, repo en GitHub, diagramas UML, base de datos, conexión a Supabase (`src/lib/supabase.ts`), EAS configurado para generar el APK (perfil `preview`), navegación con Expo Router, registro e inicio de sesión con Supabase (`src/lib/sesion.tsx`), PIN y huella (`src/lib/bloqueo.tsx`), y las pantallas de hogar, reparto, finanzas propias, metas, gastos compartidos, deudas, energía, recordatorios, compras pendientes, gastos fijos, balance general y simulador de créditos.
 - Pendiente, en este orden:
   1. Probar en el celular las pantallas nuevas y el rediseño visual
   2. Generar el APK con EAS (perfil `preview`), con las variables `EXPO_PUBLIC_` en ese entorno
@@ -71,12 +71,13 @@ App móvil Android de finanzas propias y compartidas del hogar, con control diar
 - Ingreso con correo y contraseña; Google queda para después. El nombre se envía en los metadatos del registro (`nombre`) y un trigger crea el `perfil`.
 - "Confirm email" está desactivado en Supabase hasta configurar un SMTP propio; recuperar la contraseña también queda para entonces.
 - PIN opcional de 4 a 6 dígitos, solo en el celular (SecureStore), con huella como alternativa. Tras 5 intentos fallidos se cierra la sesión y se borra el PIN. Se pide al abrir la app y al volver después de más de 15 minutos en segundo plano.
-- Pestañas: Inicio, Finanzas, Hogar y Deudas. Todo lo compartido (movimientos, cuentas, compras pendientes, energía, miembros) se abre desde Hogar.
+- Pestañas: Inicio, Finanzas, Hogar y Deudas. Todo lo compartido (movimientos, cuentas, compras pendientes, gastos fijos, energía, miembros) se abre desde Hogar.
 - La interfaz maneja un hogar; las tablas admiten varios.
 - Solo el administrador configura el reparto: igual, porcentaje o proporcional al ingreso.
 - Dinero en pesos colombianos enteros (`bigint`).
 - Los recordatorios se notifican con notificaciones locales, a las 9:00 a. m. Se reprograman al abrir la app (`src/lib/avisos.ts`). Si el hogar tiene contador, todos los días a las 7:00 p. m. de Colombia se avisa que falta la lectura.
 - Los gastos del hogar entran solos en las finanzas de cada miembro por la vista `movimiento_hogar`; no copies filas a `movimiento`. Quien pagó registra solo su parte; quien debe, su parte a medida que la abona, con la fecha del gasto. Lo pendiente se muestra, pero no suma. Los gastos anteriores a la vista no entran (`gasto_hogar.en_finanzas`).
+- Gastos fijos (`gasto_fijo`): mensuales, personales si `hogar_id` es nulo. Cada mes aparecen pendientes y se pagan con la función `pagar_gasto_fijo`, que crea el movimiento o el gasto del hogar. Borrar ese movimiento o gasto deja el mes pendiente de nuevo.
 - El balance general es personal: suma la tabla `activo` y las deudas por cobrar, y resta las deudas pendientes. Las metas de ahorro no se suman, para no contarlas dos veces.
 - El simulador (`src/lib/credito.ts`) no guarda datos: tarjetas con abono fijo a capital, los demás créditos con cuota fija.
 - `react-dom`, `react-native-worklets` y `react-native-gesture-handler` no se usan en `src/`, y `react-native-reanimated` sí (animaciones), pero todas están fijadas en `package.json`: sin eso, npm instala versiones incompatibles con el SDK y falla la instalación o el APK.
@@ -87,7 +88,7 @@ App móvil Android de finanzas propias y compartidas del hogar, con control diar
 
 ## Base de datos
 - Diagramas en `docs/`, esquema en `supabase/migrations/`.
-- Usa las funciones `crear_hogar`, `unirse_a_hogar` y `registrar_gasto`; no insertes directamente en esas tablas.
+- Usa las funciones `crear_hogar`, `unirse_a_hogar`, `registrar_gasto` y `pagar_gasto_fijo`; no insertes directamente en esas tablas.
 - Saldos en la vista `deuda_saldo`; consumo en las vistas `lectura_consumo` (por lectura) y `corte_consumo` (por corte).
 - Un push a `main` aplica las migraciones a producción: no edites migraciones ya aplicadas, crea una nueva y avísame antes de subirla.
 

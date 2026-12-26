@@ -86,6 +86,16 @@ export const esquemaGasto = z.object({
   fecha,
 });
 
+export const esquemaFijo = z.object({
+  nombre: texto('Escribe qué se paga'),
+  categoria: z.string(),
+  monto,
+  dia: z.string().regex(/^(0?[1-9]|[12]\d|3[01])$/, 'Escribe un día del 1 al 31'),
+  desde: fecha,
+});
+
+export const esquemaPagoFijo = z.object({ monto, pagadoPor: z.string(), fecha });
+
 export const esquemaCompra = z.object({ descripcion: texto('Escribe qué hay que comprar') });
 
 export const esquemaDeuda = z

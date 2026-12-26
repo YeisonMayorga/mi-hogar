@@ -93,6 +93,9 @@ function Navegador() {
         <Stack.Screen name="miembros" options={{ title: 'Miembros e invitación' }} />
         <Stack.Screen name="gastos" options={{ title: 'Movimientos del hogar' }} />
         <Stack.Screen name="compras" options={{ title: 'Compras pendientes' }} />
+        <Stack.Screen name="fijos" options={{ title: 'Gastos fijos' }} />
+        <Stack.Screen name="fijo" options={{ title: 'Gasto fijo' }} />
+        <Stack.Screen name="pagar-fijo" options={{ title: 'Pagar gasto fijo' }} />
         <Stack.Screen name="energia" options={{ headerShown: false }} />
         <Stack.Screen name="nombre-hogar" options={{ title: 'Nombre del hogar' }} />
         <Stack.Screen name="reparto" options={{ title: 'Reparto de gastos' }} />

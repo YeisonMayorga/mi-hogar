@@ -1,8 +1,9 @@
-import { aFechaIso, proximasFechas, sumarDias, sumarMeses } from './fechas';
+import { aFechaIso, deFechaIso, proximasFechas, sumarDias, sumarMeses } from './fechas';
 import type {
   Activo,
   Cuota,
   Deuda,
+  Fijo,
   Frecuencia,
   Lectura,
   Miembro,
@@ -89,6 +90,24 @@ export function balanceGeneral(
     // Qué porcentaje de lo que tengo está comprometido en deudas
     endeudamiento: totalActivos > 0 ? (pasivos / totalActivos) * 100 : null,
   };
+}
+
+export type FijoPendiente = { fijo: Fijo; mes: string; vence: string };
+
+// Todos los meses sin pagar hasta el actual, del más antiguo al más reciente
+export function fijosPendientes(fijos: Fijo[], ahora: Date): FijoPendiente[] {
+  const pendientes: FijoPendiente[] = [];
+  for (const fijo of fijos) {
+    const pagados = new Set(fijo.pago_fijo.map(({ mes }) => mes));
+    for (let mes = deFechaIso(fijo.desde); mes <= ahora; mes = sumarMeses(mes, 1)) {
+      if (pagados.has(aFechaIso(mes))) continue;
+      // En los meses cortos, el día 31 pasa al último día
+      const ultimoDia = new Date(mes.getFullYear(), mes.getMonth() + 1, 0).getDate();
+      const vence = new Date(mes.getFullYear(), mes.getMonth(), Math.min(fijo.dia, ultimoDia));
+      pendientes.push({ fijo, mes: aFechaIso(mes), vence: aFechaIso(vence) });
+    }
+  }
+  return pendientes.sort((a, b) => a.vence.localeCompare(b.vence));
 }
 
 // Divide en cuotas mensuales; la última recoge los pesos que sobran

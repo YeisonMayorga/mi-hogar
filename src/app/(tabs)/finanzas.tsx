@@ -73,6 +73,11 @@ export default function Finanzas() {
         icono="add"
         onPress={() => router.push('/nuevo-movimiento')}
       />
+      <BotonTexto
+        titulo="Gastos fijos"
+        icono="event-repeat"
+        onPress={() => router.push('/fijos')}
+      />
       <BotonTexto titulo="Metas de ahorro" icono="savings" onPress={() => router.push('/metas')} />
 
       <Consulta consulta={movimientos}>
@@ -96,19 +101,19 @@ function Detalle({ propios, hogar }: { propios: Movimiento[]; hogar: MovimientoH
     ...propios.map((movimiento) => ({ fecha: movimiento.fecha, fila: filaPropia(movimiento) })),
   ].sort((a, b) => b.fecha.localeCompare(a.fecha));
 
-  function filaPropia({ id, tipo, categoria, monto, fecha }: Movimiento) {
+  function filaPropia({ id, tipo, categoria, descripcion, monto, fecha }: Movimiento) {
     return (
       <Fila
         key={id}
         icono={iconoDeCategoria(categoria)}
-        titulo={categoria}
-        detalle={formatoFecha(fecha)}
+        titulo={descripcion ?? categoria}
+        detalle={descripcion ? `${formatoFecha(fecha)} · ${categoria}` : formatoFecha(fecha)}
         valor={formatoPesos(tipo === 'INGRESO' ? monto : -monto)}
         tono={tipo === 'INGRESO' ? 'positivo' : 'negativo'}
         onBorrar={() =>
           confirmar(
             '¿Borrar el movimiento?',
-            `${categoria}: ${formatoPesos(monto)}`,
+            `${descripcion ?? categoria}: ${formatoPesos(monto)}`,
             'Borrar',
             () => eliminar.mutateAsync(id),
           )

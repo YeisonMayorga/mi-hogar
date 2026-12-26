@@ -1,10 +1,15 @@
-import type { Frecuencia, TipoActivo, TipoMovimiento, TipoReparto } from '@/lib/tipos';
+import type { Ambito, Frecuencia, TipoActivo, TipoMovimiento, TipoReparto } from '@/lib/tipos';
 
 export const NOMBRE_REPARTO: Record<TipoReparto, string> = {
   IGUAL: 'Partes iguales',
   PORCENTAJE: 'Por porcentaje',
   PROPORCIONAL: 'Proporcional al ingreso',
 };
+
+export const AMBITOS: { valor: Ambito; texto: string }[] = [
+  { valor: 'PERSONAL', texto: 'Personales' },
+  { valor: 'HOGAR', texto: 'Del hogar' },
+];
 
 export const NOMBRE_FRECUENCIA: Record<Frecuencia, string> = {
   UNA_VEZ: 'Una vez',
