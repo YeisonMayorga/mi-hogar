@@ -1,7 +1,7 @@
 import Constants from 'expo-constants';
 import * as Notifications from 'expo-notifications';
 
-import { avisosDe, avisosDeFijos } from '@/lib/calculos';
+import { avisosDe, avisosDeFijos, avisosAtrasados, avisosDeLectura } from '@/lib/calculos';
 import { registrarDispositivo } from '@/lib/dispositivo';
 import { formatoPesos } from '@/lib/dinero';
 import { ErrorApp } from '@/lib/errores';
@@ -16,7 +16,7 @@ const CANALES = {
 };
 type Canal = keyof typeof CANALES;
 
-// Android permite unas 500 alarmas por app; se deja margen
+// Android permite unas 500 alarmas por app; se deja margen, también para las de energía
 const MAX_AVISOS = 200;
 
 Notifications.setNotificationHandler({
@@ -62,26 +62,42 @@ export async function pedirPermisoDeAvisos() {
   return (await Notifications.requestPermissionsAsync()).granted;
 }
 
-// Las 7:00 p. m. de Colombia (medianoche UTC) en la hora del celular
-function horaDeLectura() {
-  const fecha = new Date();
-  fecha.setUTCHours(0, 0, 0, 0);
-  return { hour: fecha.getHours(), minute: fecha.getMinutes() };
+type Aviso = { id: string; aviso: Date; title: string; body: string };
+
+function avisosDeEnergia(desde: Date): Aviso[] {
+  return avisosDeLectura(desde).map((aviso) => ({
+    id: `energia-${aviso.getTime()}`,
+    aviso,
+    title: 'Lectura de energía',
+    body: 'Registra la lectura de hoy del contador para ver cuánto consumieron.',
+  }));
 }
 
-// Android lo repite cada día aunque no se abra la app
-async function programarLecturaDiaria(channelId: string) {
-  await Notifications.scheduleNotificationAsync({
-    content: {
-      title: 'Lectura de energía',
-      body: 'Registra la lectura de hoy del contador para ver cuánto consumieron.',
-    },
-    trigger: {
-      type: Notifications.SchedulableTriggerInputTypes.DAILY,
-      ...horaDeLectura(),
-      channelId,
-    },
-  });
+function avisosDePagos(recordatorios: Recordatorio[], fijos: Fijo[], desde: Date): Aviso[] {
+  const deRecordatorios = recordatorios
+    .filter((recordatorio) => recordatorio.activo)
+    .flatMap((recordatorio) =>
+      avisosDe(recordatorio, desde).map(({ aviso, pago }) => ({
+        id: `recordatorio-${recordatorio.id}-${aviso.getTime()}`,
+        aviso,
+        title: recordatorio.titulo,
+        body: `Fecha de pago: ${formatoFecha(aFechaIso(pago))}`,
+      })),
+    );
+  const deFijos = avisosDeFijos(fijos, desde).map(({ fijo, esHoy, aviso }) => ({
+    id: `fijo-${fijo.id}-${aviso.getTime()}`,
+    aviso,
+    ...(fijo.tipo === 'INGRESO'
+      ? {
+          title: `Hoy debe llegar: ${fijo.nombre}`,
+          body: `${formatoPesos(fijo.monto)}. Márcalo como recibido cuando lo tengas.`,
+        }
+      : {
+          title: `${esHoy ? 'Hoy' : 'Mañana'} vence: ${fijo.nombre}`,
+          body: `${formatoPesos(fijo.monto)}. ${fijo.hogar_id ? 'Gasto fijo del hogar' : 'Gasto fijo personal'}.`,
+        }),
+  }));
+  return [...deRecordatorios, ...deFijos];
 }
 
 // Las sincronizaciones van una tras otra para no duplicar avisos
@@ -109,49 +125,62 @@ export function programarAvisos(
   sonido: Sonido,
 ) {
   return enCola(async () => {
-    await Notifications.cancelAllScheduledNotificationsAsync();
-    if (!(await hayPermisoDeAvisos())) return;
-
+    if (!(await hayPermisoDeAvisos())) {
+      await Notifications.cancelAllScheduledNotificationsAsync();
+      return;
+    }
     const canalEnergia = await crearCanal('energia', sonido);
     const canalRecordatorios = await crearCanal('recordatorios', sonido);
-    if (conContador) await programarLecturaDiaria(canalEnergia);
 
     const ahora = new Date();
-    const deRecordatorios = recordatorios
-      .filter((recordatorio) => recordatorio.activo)
-      .flatMap((recordatorio) =>
-        avisosDe(recordatorio, ahora).map(({ aviso, pago }) => ({
-          aviso,
-          title: recordatorio.titulo,
-          body: `Fecha de pago: ${formatoFecha(aFechaIso(pago))}`,
-        })),
-      );
-    const deFijos = avisosDeFijos(fijos, ahora).map(({ fijo, esHoy, aviso }) =>
-      fijo.tipo === 'INGRESO'
-        ? {
-            aviso,
-            title: `Hoy debe llegar: ${fijo.nombre}`,
-            body: `${formatoPesos(fijo.monto)}. Márcalo como recibido cuando lo tengas.`,
-          }
-        : {
-            aviso,
-            title: `${esHoy ? 'Hoy' : 'Mañana'} vence: ${fijo.nombre}`,
-            body: `${formatoPesos(fijo.monto)}. ${fijo.hogar_id ? 'Gasto fijo del hogar' : 'Gasto fijo personal'}.`,
-          },
+    // Los atrasados se buscan solo entre los de hoy: "Mañana vence" ya no sería cierto otro día
+    const inicioDelDia = new Date(ahora.getFullYear(), ahora.getMonth(), ahora.getDate());
+    const enLista = new Set(
+      (await Notifications.getAllScheduledNotificationsAsync()).map(({ identifier }) => identifier),
     );
-    const avisos = [...deRecordatorios, ...deFijos]
-      .sort((a, b) => a.aviso.getTime() - b.aviso.getTime())
-      .slice(0, MAX_AVISOS);
+    const grupos = [
+      {
+        channelId: canalEnergia,
+        limite: Infinity,
+        avisosDesde: (desde: Date) => (conContador ? avisosDeEnergia(desde) : []),
+      },
+      {
+        channelId: canalRecordatorios,
+        limite: MAX_AVISOS,
+        avisosDesde: (desde: Date) => avisosDePagos(recordatorios, fijos, desde),
+      },
+    ].map(({ channelId, limite, avisosDesde }) => ({
+      channelId,
+      atrasados: avisosAtrasados(avisosDesde(inicioDelDia), enLista, ahora),
+      futuros: avisosDesde(ahora)
+        .sort((a, b) => a.aviso.getTime() - b.aviso.getTime())
+        .slice(0, limite),
+    }));
 
-    for (const { aviso, title, body } of avisos) {
-      await Notifications.scheduleNotificationAsync({
-        content: { title, body },
-        trigger: {
-          type: Notifications.SchedulableTriggerInputTypes.DATE,
-          date: aviso,
-          channelId: canalRecordatorios,
-        },
-      });
+    // Antes de cancelar, para no perderlos si la app se cierra a mitad de camino.
+    // Con el mismo identificador, Android reemplaza el aviso en lugar de repetirlo.
+    for (const { channelId, atrasados } of grupos) {
+      for (const { id, title, body } of atrasados) {
+        await Notifications.scheduleNotificationAsync({
+          identifier: id,
+          content: { title, body },
+          trigger: { channelId },
+        });
+      }
+    }
+    await Notifications.cancelAllScheduledNotificationsAsync();
+    for (const { channelId, futuros } of grupos) {
+      for (const { id, aviso, title, body } of futuros) {
+        await Notifications.scheduleNotificationAsync({
+          identifier: id,
+          content: { title, body },
+          trigger: {
+            type: Notifications.SchedulableTriggerInputTypes.DATE,
+            date: aviso,
+            channelId,
+          },
+        });
+      }
     }
     await borrarCanalesViejos('energia', canalEnergia);
     await borrarCanalesViejos('recordatorios', canalRecordatorios);

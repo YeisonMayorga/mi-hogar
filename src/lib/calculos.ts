@@ -264,6 +264,29 @@ export function consumoEntre<L extends Pick<Lectura, 'fecha' | 'valor'>>(
   return { inicial, final, consumo };
 }
 
+const DIAS_CON_LECTURA = 60;
+
+// Las 7:00 p. m. de Colombia, que es medianoche UTC, de los próximos días
+export function avisosDeLectura(desde: Date) {
+  return Array.from(
+    { length: DIAS_CON_LECTURA + 1 },
+    (_, i) =>
+      new Date(Date.UTC(desde.getUTCFullYear(), desde.getUTCMonth(), desde.getUTCDate() + i)),
+  )
+    .filter((aviso) => aviso >= desde)
+    .slice(0, DIAS_CON_LECTURA);
+}
+
+// Un aviso ya entregado sale de la lista del celular. Si su hora pasó hoy y sigue
+// en la lista, Android lo tiene atrasado y hay que mostrarlo.
+export function avisosAtrasados<A extends { id: string; aviso: Date }>(
+  avisos: A[],
+  enLista: Set<string>,
+  ahora: Date,
+) {
+  return avisos.filter(({ id, aviso }) => aviso <= ahora && enLista.has(id));
+}
+
 const AVISOS_POR_FRECUENCIA: Record<Frecuencia, number> = {
   UNA_VEZ: 1,
   SEMANAL: 8,

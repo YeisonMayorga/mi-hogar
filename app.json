@@ -3,7 +3,7 @@
     "name": "Mi Hogar",
     "slug": "mi-hogar",
     "scheme": "mihogar",
-    "version": "1.4.0",
+    "version": "1.5.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
@@ -21,7 +21,9 @@
       "package": "com.yeisonmayorga.mihogar",
       "googleServicesFile": "./google-services.json",
       "permissions": [
-        "android.permission.REQUEST_INSTALL_PACKAGES"
+        "android.permission.REQUEST_INSTALL_PACKAGES",
+        "android.permission.SCHEDULE_EXACT_ALARM",
+        "android.permission.USE_EXACT_ALARM"
       ]
     },
     "web": {
@@ -88,9 +90,9 @@
       "eas": {
         "projectId": "757ded50-ab9e-4056-a9dd-9ef025013793"
       },
-      "novedades": "Nuevo sonido para tus avisos: Trompeta. Elígelo en Ajustes."
+      "novedades": "Los avisos llegan a la hora en punto, y abrir la app ya no borra uno que viene atrasado."
     },
-    "runtimeVersion": "1.4.0",
+    "runtimeVersion": "1.5.0",
     "updates": {
       "url": "https://u.expo.dev/757ded50-ab9e-4056-a9dd-9ef025013793",
       "checkAutomatically": "ON_ERROR_RECOVERY"
